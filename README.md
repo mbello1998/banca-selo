@@ -20,7 +20,26 @@ git clone https://github.com/mbello1998/contrato-de-estilo
 cp -r contrato-de-estilo/skills/contrato-de-estilo ~/.claude/skills/
 ```
 
+Instale as dependências dos scripts (uma vez por máquina):
+
+```bash
+npm install --prefix ~/.claude/skills/contrato-de-estilo
+npx --prefix ~/.claude/skills/contrato-de-estilo playwright install chromium
+```
+
 Reinicie o Claude Code. Use com `/contrato-de-estilo`.
+
+## O que vem junto
+
+- **Dois modos.** Rápido para ajustes (1 rodada, telas afetadas em 360 e 1440 px). Completo para tela nova ou redesign (loop até 8+, máximo 4 rodadas).
+- **`scripts/check.mjs`** — checagens automáticas antes da nota: axe-core (WCAG 2.1 AA), alvos de toque < 44 px, rolagem horizontal, texto cortado, foco visível via Tab e cor solta fora dos tokens. Cada falha limita a nota do critério a 6.
+- **`scripts/shoot.mjs`** — captura páginas inteiras em 360/768/1440 px (`--label before|after`) e gera comparação lado a lado na mesma escala (`--compare`).
+
+```bash
+node ~/.claude/skills/contrato-de-estilo/scripts/check.mjs --url http://localhost:4321 --pages /,/contato --src src
+node ~/.claude/skills/contrato-de-estilo/scripts/shoot.mjs --url http://localhost:4321 --label before
+node ~/.claude/skills/contrato-de-estilo/scripts/shoot.mjs --compare out/before out/after
+```
 
 ## Deixar como padrão de entrega
 
