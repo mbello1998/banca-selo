@@ -15,10 +15,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { need, args, list, targets, mkdir } from './_lib.mjs';
+import { launch, args, list, targets, mkdir } from './_lib.mjs';
 
 const o = args();
-const { chromium } = need('playwright');
 const OUT = path.resolve(o.out && o.out !== true ? o.out : 'out');
 
 async function shoot() {
@@ -26,13 +25,13 @@ async function shoot() {
   const widths = list(o.widths, ['360', '768', '1440']).map(Number);
   const dir = path.join(OUT, label);
   mkdir(dir);
-  const browser = await chromium.launch();
+  const browser = await launch();
   const files = [];
   try {
     for (const t of targets(o)) {
       for (const w of widths) {
         const page = await browser.newPage({ viewport: { width: w, height: w <= 480 ? 800 : 900 }, deviceScaleFactor: w <= 480 ? 2 : 1, reducedMotion: 'reduce' });
-        await page.goto(t.url, { waitUntil: 'networkidle' }).catch(() => page.goto(t.url, { waitUntil: 'load' }));
+        await page.goto(t.url, { waitUntil: 'networkidle', timeout: 15000 }).catch(() => page.goto(t.url, { waitUntil: 'load' }));
         await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
         await page.waitForTimeout(Number(o.wait) || 300);
         const f = path.join(dir, `${t.slug}-${w}.png`);
@@ -54,7 +53,7 @@ async function compare() {
   const names = fs.readdirSync(B).filter((n) => n.endsWith('.png') && fs.existsSync(path.join(A, n)));
   if (!names.length) { console.error(`Nenhuma captura com o mesmo nome em ${A} e ${B}.`); process.exit(1); }
   const uri = (f) => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
-  const browser = await chromium.launch();
+  const browser = await launch();
   try {
     for (const n of names) {
       const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });

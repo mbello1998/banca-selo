@@ -2,9 +2,9 @@
   "name": "contrato-de-estilo-scripts",
   "private": true,
   "type": "module",
-  "description": "Scripts de captura e checagem do contrato de estilo.",
+  "description": "Scripts de captura e checagem do contrato de estilo. node_modules vai versionado (enxuto) para rodar sem npm install.",
   "dependencies": {
-    "axe-core": "^4.14.1",
-    "playwright": "^1.65.1"
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.1"
   }
 }

@@ -1,6 +1,6 @@
 ---
 name: contrato-de-estilo
-description: Contrato de estilo para melhorar o design de qualquer interface — site, app web, app mobile ou programa desktop — sem quebrar o que funciona. Checagens automáticas (axe-core, alvos de toque, rolagem horizontal, texto cortado, foco visível, cor solta fora dos tokens) limitam as notas; captura antes/depois em 360/768/1440 px; modo rápido para ajustes e modo completo para telas novas. Use SEMPRE ao terminar qualquer trabalho que mexa em interface (tela, página, componente, estilo) em qualquer projeto, antes de declarar pronto. Use também quando o usuário pedir "melhora o design", "deixa mais bonito", "dá um upgrade visual", "aplica o contrato de estilo" ou invocar /contrato-de-estilo.
+description: Contrato de estilo para melhorar o design de qualquer interface — site, app web, app mobile ou programa desktop — sem quebrar o que funciona. Checagens automáticas (axe-core, alvos de toque, rolagem horizontal, texto cortado, foco visível, cor solta fora dos tokens) limitam as notas; rubrica com âncoras 4/6/8/10; avaliador separado que só vê as imagens; captura antes/depois em 360/768/1440 px; modo rápido para ajustes e completo (máx. 4 rodadas) para telas novas. Dependências inclusas. Use SEMPRE ao terminar qualquer trabalho que mexa em interface (tela, página, componente, estilo) em qualquer projeto, antes de declarar pronto. Use também quando o usuário pedir "melhora o design", "deixa mais bonito", "dá um upgrade visual", "aplica o contrato de estilo" ou invocar /contrato-de-estilo.
 ---
 
 # Contrato de estilo
@@ -14,10 +14,18 @@ Este contrato é o padrão de qualidade de todo projeto. Ao terminar uma tarefa 
 
 1. Não declarar "pronto" ainda.
 2. Escolher o modo (seção 1) e rodar o loop dele nas telas afetadas pela tarefa (não no projeto inteiro).
-3. Se alguma nota ficar abaixo de 8, corrigir antes de entregar.
+3. Se alguma nota ficar abaixo de 8, corrigir antes de entregar. Se bater o limite de rodadas, entregar com o relatório de parada da seção 1.
 4. Entregar com a tabela de notas final e o antes/depois.
 
 Tarefas sem interface (backend, script, config) não passam pelo loop.
+
+### O "antes" quando a tarefa já terminou
+
+Como o contrato roda no fim, o "antes" pode não ter sido capturado. Em ordem de preferência:
+
+1. **Capturar no início da próxima vez.** Ao começar qualquer tarefa de interface, rodar `shoot.mjs --label before` antes de editar.
+2. **Recuperar do git.** Se o projeto tem git e a versão anterior roda como arquivo (site estático) ou com build simples: `git worktree add out/_before HEAD`, apontar o `shoot.mjs --label before` para essa pasta e depois `git worktree remove out/_before`. Não usar `git stash` nem `checkout` na pasta de trabalho.
+3. **Sem antes.** Entregar só o "depois" e dizer explicitamente que não houve comparação.
 
 ## 1. Modos
 
@@ -26,25 +34,35 @@ Tarefas sem interface (backend, script, config) não passam pelo loop.
 | Quando | Ajuste em tela que já existe: cor, espaçamento, texto, um componente, até ~3 arquivos de estilo | Tela ou página nova, redesign, mudança de layout, pedido explícito ("aplica o contrato de estilo", "melhora o design") |
 | Captura | Só as telas afetadas, larguras 360 e 1440 | Todas as telas afetadas, larguras 360, 768 e 1440 |
 | Checagens | `check.mjs` obrigatório | `check.mjs` obrigatório |
-| Notas | Só os critérios que a tarefa tocou | Todos os critérios da seção 6 |
-| Rodadas | 1 rodada; se algo ficar < 8, corrige e roda de novo só o `check.mjs` | Até todas as notas 8+, no máximo 4 rodadas |
+| Notas | Você mesmo, com a rubrica, só nos critérios que a tarefa tocou | Avaliador separado (subagente), com a rubrica, em todos os critérios |
+| Rodadas | 1 rodada; se algo ficar < 8, corrige e roda de novo só o `check.mjs` | Até todas as notas 8+, **no máximo 4 rodadas** |
 | Entrega | 1 linha por critério tocado + falhas corrigidas | Tabela completa + antes/depois + o que mudou por rodada |
 
 Na dúvida entre os dois, usar o rápido e dizer ao usuário que o completo está disponível.
-Se passar de 4 rodadas no completo, parar e entregar o estado atual dizendo o que travou.
+
+### Limite de rodadas (modo completo)
+
+Uma rodada = corrigir → `check.mjs` → capturar → avaliador. Na 4ª rodada, se ainda houver nota < 8, **parar** e entregar com este relatório, sem começar a 5ª:
+
+```
+Parei na rodada 4 de 4.
+Notas finais: <tabela>
+Ainda abaixo de 8:
+- <critério> (<nota>) — o que trava: <causa concreta> — o que resolveria: <decisão ou recurso que falta>
+Evolução: rodada 1 <média> → 2 <média> → 3 <média> → 4 <média>
+```
+
+Pare antes da 4ª também se duas rodadas seguidas não subirem nenhuma nota: o problema não é de execução. Geralmente falta conteúdo, marca, imagem ou uma decisão do usuário. Diga qual.
 
 ## 2. Ferramentas (sites e apps web)
 
-Scripts em `${CLAUDE_SKILL_DIR}/scripts/`. Usam o Playwright e o axe-core do projeto, se existirem; senão, os da pasta da skill.
+Scripts em `${CLAUDE_SKILL_DIR}/scripts/` (`${CLAUDE_SKILL_DIR}` = a pasta deste `SKILL.md`; se a variável não expandir, use o caminho real da pasta, ex.: `~/.claude/skills/contrato-de-estilo`). Só precisam de Node 18+; não tem passo de instalação:
 
-Preparar uma vez por máquina:
+- `playwright-core` e `axe-core` vêm junto em `node_modules/` (13 MB).
+- Navegador: usa o Chromium do Playwright, se houver; senão o Chrome ou o Edge da máquina; sem nenhum, baixa o Chromium sozinho na primeira execução.
+- Se a pasta `node_modules/` sumir, o script roda `npm install` sozinho na pasta da skill.
 
-```bash
-npm install --prefix "${CLAUDE_SKILL_DIR}"
-npx --prefix "${CLAUDE_SKILL_DIR}" playwright install chromium
-```
-
-Capturar e comparar (rodar na raiz do projeto, com o servidor de dev no ar ou apontando para um `.html`):
+Capturar e comparar (rodar na raiz do projeto). Site estático: apontar `--url` direto para o `.html`, sem servidor. Framework: reaproveitar o servidor de dev que já estiver no ar; subir no máximo um.
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/scripts/shoot.mjs" --url http://localhost:4321 --pages /,/contato --label before
@@ -114,7 +132,11 @@ Ordem padrão: A → B → C. Movimento por último.
    | Cor solta fora dos tokens | consistência |
 
 2. Capturar o "depois" e gerar o `--compare`. OLHAR as imagens de `out/compare/`.
-3. Dar nota de 1 a 10 em (respeitando os tetos do passo 1):
+3. Dar nota de 1 a 10 usando as âncoras de `references/rubrica.md` (4, 6, 8, 10 por critério), respeitando os tetos do passo 1.
+   - **Modo completo:** a nota vem de um avaliador separado que só vê as imagens, o `check.json` e a rubrica. Prompt e regras em `references/avaliador.md`. Nota final = menor valor entre avaliador e teto. Divergência de 2+ pontos: vale a do avaliador.
+   - **Modo rápido:** você mesmo dá a nota, com a rubrica aberta.
+
+   Critérios:
    - hierarquia visual (o olho sabe onde ir primeiro?)
    - legibilidade em tela de celular
    - consistência (tokens, componentes, alinhamento)
@@ -123,8 +145,8 @@ Ordem padrão: A → B → C. Movimento por último.
    - acessibilidade (contraste, foco, tamanho de alvo ≥ 44 px)
    - fidelidade à marca
    - qualidade do movimento (se houver)
-4. Corrigir os 3 piores problemas, começando pelas falhas automáticas. Repetir até todas as notas serem 8+ (respeitando o limite de rodadas do modo).
-5. Só então apresentar, com o antes/depois e a tabela de notas final. Citar o resultado do `check.mjs` (passou ou o que ficou).
+4. Corrigir na ordem: todas as falhas automáticas do `check.mjs`, depois os 3 piores problemas (os do avaliador, no modo completo). Repetir até todas as notas serem 8+ (respeitando o limite de rodadas da seção 1).
+5. Só então apresentar, com o antes/depois e a tabela de notas final. Dizer quem deu a nota (avaliador ou autoavaliação) e o resultado do `check.mjs` (passou ou o que ficou).
 
 ## 7. Regras gerais
 

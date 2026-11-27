@@ -17,11 +17,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { need, args, list, targets, mkdir } from './_lib.mjs';
+import { launch, axeSource as loadAxe, args, list, targets, mkdir } from './_lib.mjs';
 
 const o = args();
-const { chromium } = need('playwright');
-const axeSource = need('axe-core').source;
+const axeSource = loadAxe();
 const widths = list(o.widths, ['360', '1440']).map(Number);
 const outFile = path.resolve(o.out && o.out !== true ? o.out : 'out/check.json');
 
@@ -39,8 +38,10 @@ const pageChecks = (mobile) => {
   };
   const out = { targets: [], overflow: null, clipped: [] };
 
+  // rolagem real: html/body com overflow-x hidden nao rolam, mesmo com scrollWidth maior
   const iw = window.innerWidth, sw = document.documentElement.scrollWidth;
-  if (sw > iw + 1) {
+  const y = window.scrollY; window.scrollTo(100000, y); const rola = window.scrollX > 0; window.scrollTo(0, y);
+  if (rola) {
     const wide = [...document.body.querySelectorAll('*')].filter((e) => vis(e) && e.getBoundingClientRect().right > iw + 1)
       .sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right).slice(0, 3).map(sel);
     out.overflow = { scrollWidth: sw, innerWidth: iw, culpados: wide };
@@ -54,6 +55,7 @@ const pageChecks = (mobile) => {
       if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.parentElement &&
           [...el.parentElement.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
       const r = el.getBoundingClientRect();
+      if (r.right <= 0 || r.left >= iw) continue; // fora da tela (skip link escondido, menu fechado)
       if (r.width < 44 || r.height < 44) out.targets.push({ el: sel(el), w: Math.round(r.width), h: Math.round(r.height) });
     }
   }
@@ -62,7 +64,8 @@ const pageChecks = (mobile) => {
     if (!vis(el) || !el.childNodes.length) continue;
     const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!hasText) continue;
-    const s = getComputedStyle(el);
+    const s = getComputedStyle(el), rr = el.getBoundingClientRect();
+    if (rr.width <= 2 || rr.height <= 2 || s.clip !== 'auto' || s.clipPath !== 'none') continue; // .sr-only e afins
     const hid = /hidden|clip/.test(s.overflow + s.overflowX + s.overflowY);
     const ell = s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none' && s.webkitLineClamp;
     if (hid && !ell && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) out.clipped.push(sel(el));
@@ -104,7 +107,8 @@ function lintSource(root, tokenFiles) {
   const exts = /\.(css|scss|sass|less|astro|vue|svelte|jsx|tsx|html)$/i;
   const skip = /^(node_modules|dist|build|out|\.git|\.next|\.astro|\.svelte-kit|coverage|vendor)$/;
   const isToken = (f) => tokenFiles.length ? tokenFiles.some((t) => path.resolve(t) === path.resolve(f)) : /token|theme|variables/i.test(path.basename(f));
-  const color = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab)\(\s*\d/gi;
+  // hex so depois de ':' ',' '(' '[' '=' espaco ou aspas de valor JS; seletor (#cabeca {) e ancora (href="#cafe") ficam de fora
+  const color = /(?<=[:,(\[=\s]|['"`](?=#[0-9a-f]{3,8}['"`]))#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab)\(\s*[\d.]/gi;
   const hits = [];
   const walk = (d) => {
     for (const n of fs.readdirSync(d, { withFileTypes: true })) {
@@ -113,10 +117,12 @@ function lintSource(root, tokenFiles) {
       if (!exts.test(n.name) || isToken(f)) continue;
       fs.readFileSync(f, 'utf8').split(/\r?\n/).forEach((line, i) => {
         if (/^\s*--[\w-]+\s*:/.test(line)) return;               // definicao de token
+        if (/\{\s*$/.test(line) || /^\s*[^:{}]*,\s*$/.test(line)) return; // linha de seletor (.a #cabeca {  /  .a, #cafe,)
         if (/^\s*(\/\/|\/\*|\*|<!--)/.test(line)) return;          // comentario
         if (/<svg|\bfill=|\bstroke=|<path|<meta\s+name="theme-color"/i.test(line)) return; // SVG inline / meta
-        const m = line.match(color);
-        if (m) hits.push({ at: `${path.relative(process.cwd(), f)}:${i + 1}`, valor: m.join(' ') });
+        // ancoras e rotas: href="#cafe", to='#bed', xlink:href, data-target
+        const m = [...line.matchAll(color)].filter((x) => !/(?:href|to|target|for|aria-controls)\s*=\s*['"]?$/i.test(line.slice(Math.max(0, x.index - 20), x.index))).map((x) => x[0]);
+        if (m.length) hits.push({ at: `${path.relative(process.cwd(), f)}:${i + 1}`, valor: m.join(' ') });
       });
     }
   };
@@ -125,14 +131,14 @@ function lintSource(root, tokenFiles) {
 }
 
 // ---------- execucao ----------
-const browser = await chromium.launch();
+const browser = await launch();
 const pages = [];
 try {
   for (const t of targets(o)) {
     for (const w of widths) {
       const mobile = w <= 480;
       const page = await browser.newPage({ viewport: { width: w, height: mobile ? 800 : 900 }, reducedMotion: 'reduce' });
-      await page.goto(t.url, { waitUntil: 'networkidle' }).catch(() => page.goto(t.url, { waitUntil: 'load' }));
+      await page.goto(t.url, { waitUntil: 'networkidle', timeout: 15000 }).catch(() => page.goto(t.url, { waitUntil: 'load' }));
       await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
       await page.addScriptTag({ content: axeSource });
       const axe = await page.evaluate(async () => {
