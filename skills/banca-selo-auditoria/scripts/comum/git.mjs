@@ -30,7 +30,16 @@ export function gitInfo(base = 'HEAD') {
   return { root, ref };
 }
 
-const rel = (root, f) => path.relative(process.cwd(), path.join(root, f));
+// Caminho real dos dois lados: no Windows o cwd pode vir em formato 8.3 (C:\Users\RUNNER~1) e o git
+// devolve o nome longo; sem isso o path.relative vira "../.." e todo arquivo do diff era descartado.
+const real = (p) => {
+  try {
+    return fs.realpathSync.native(p);
+  } catch {
+    return path.resolve(p); // banca:ok caminho que nao existe mais: usa como veio
+  }
+};
+const rel = (root, f) => path.relative(real(process.cwd()), path.join(real(root), f));
 const dentro = (f) => !f.startsWith('..') && fs.existsSync(f);
 
 // Arquivos alterados (contra ref) + nao rastreados, e as linhas adicionadas de cada um.

@@ -10,6 +10,35 @@ Três skills para **Claude Code** e **Antigravity** que formam um ecossistema co
 | `banca-selo-backend` | Backend: API, serviço, worker, script, CLI, migração | `/banca-selo-backend` |
 | `banca-selo-auditoria` | Auditoria universal de qualquer repositório, stack ou linguagem | `/banca-selo-auditoria` |
 
+<!-- linha-do-tempo:inicio (gerado por tools/linha-do-tempo.mjs; nao edite a mao) -->
+## Linha do tempo do projeto
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset="assets/linha-do-tempo-mobile.svg">
+    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 5 h 01 min de trabalho ativo e 1,2 mi de tokens gerados" width="100%">
+  </picture>
+</p>
+
+| Data | Hora | Etapa | Skill | Tempo ativo | Tokens gerados | Tokens processados |
+|---|---|---|---|---:|---:|---:|
+| 27/11 | 16:40 | **Nasce o contrato-de-estilo**: Padrão de design para qualquer interface; publicado no GitHub como regra padrão de entrega | design | 18 min | 20.382 | 3.101.710 |
+| 27/11 | 17:45 | **check.mjs e shoot.mjs**: axe-core, alvos de toque, rolagem, foco e cor solta; capturas antes/depois em 360/768/1440 px | design | 8 min | 32.315 | 2.600.399 |
+| 27/11 | 17:55 | **Rubrica e avaliador separado**: Âncoras 4/6/8/10, avaliador que só vê as imagens, limite de 4 rodadas, dependências vendorizadas | design | 32 min | 121.085 | 36.155.934 |
+| 27/11 | 21:55 | **Nasce a banca-selo-backend**: Renomeia tudo para banca-selo; check em paralelo com cache, probe de contrato, bench medido, avaliador P0–P3 | backend | 90 min | 310.624 | 75.756.591 |
+| 28/11 | 00:57 | **Mutação, velocidade e nomes**: mutate.mjs com diário, check 15 s → 0,6 s, bench 40 s → 13 s; design ganha reflow, tipografia e modo escuro | backend | 33 min | 122.820 | 47.693.906 |
+| 28/11 | 02:20 | **Nasce a banca-selo-auditoria**: Auditoria universal (Antigravity): segredos, sharp edges, supply chain, grafo de arquitetura e fp-check | auditoria | 10 min | 62.567 | 8.774.838 |
+| 28/11 | 09:50 | **Rodada 1: diagnóstico**: A própria auditoria roda nas 3 skills: 10 achados, 2 P1 | as 3 skills | 6 min | 19.862 | 3.402.218 |
+| 28/11 | 10:02 | **Rodada 2: correção**: 10 stacks + monorepo, segredos no git, OWASP API, Web Vitals, lockfile, CI, 34 testes | as 3 skills | 42 min | 201.490 | 42.392.715 |
+| 28/11 | 10:45 | **Avaliador independente**: Notas de 4 a 9; acha P0 (execução de código com --sem-executar) | as 3 skills | 11 min | 38.057 | 8.572.576 |
+| 28/11 | 10:57 | **Rodada 3: correção do P0**: Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier | as 3 skills | 13 min | 66.921 | 33.438.171 |
+| 28/11 | 11:11 | **Instalação e reavaliação**: Instalado no Claude e no Antigravity; segundo avaliador independente | as 3 skills | 14 min | 70.319 | 32.701.133 |
+| 28/11 | 11:26 | **Publicação**: PR, CI no GitHub (Linux/Windows), CHANGELOG, antigravity-skills republicado, linha do tempo (Claude + Antigravity) | as 3 skills | 24 min | 99.234 | 14.829.628 |
+| **Total** | | 27/11 16:40 → 28/11 11:52 | | **5 h 01 min** | **1.165.676** | **309.419.819** |
+
+Tempo ativo conta só os intervalos de trabalho (pausas de mais de 15 min ficam fora). "Processados" inclui o contexto relido do cache a cada resposta. Medido nos transcripts do Claude Code e do Antigravity (3 Claude + 2 Antigravity). Changelog por skill: [CHANGELOG.md](CHANGELOG.md).
+<!-- linha-do-tempo:fim -->
+
 ## Como funciona na prática
 
 <p align="center">

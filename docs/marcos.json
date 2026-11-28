@@ -1,0 +1,14 @@
+[
+  { "de": "2026-11-27 16:40", "ate": "2026-11-27 17:45", "skill": "design", "titulo": "Nasce o contrato-de-estilo", "detalhe": "Padrão de design para qualquer interface; publicado no GitHub como regra padrão de entrega" },
+  { "de": "2026-11-27 17:45", "ate": "2026-11-27 17:55", "skill": "design", "titulo": "check.mjs e shoot.mjs", "detalhe": "axe-core, alvos de toque, rolagem, foco e cor solta; capturas antes/depois em 360/768/1440 px" },
+  { "de": "2026-11-27 17:55", "ate": "2026-11-27 18:30", "skill": "design", "titulo": "Rubrica e avaliador separado", "detalhe": "Âncoras 4/6/8/10, avaliador que só vê as imagens, limite de 4 rodadas, dependências vendorizadas" },
+  { "de": "2026-11-27 21:55", "ate": "2026-11-28 00:57", "skill": "backend", "titulo": "Nasce a banca-selo-backend", "detalhe": "Renomeia tudo para banca-selo; check em paralelo com cache, probe de contrato, bench medido, avaliador P0–P3" },
+  { "de": "2026-11-28 00:57", "ate": "2026-11-28 02:20", "skill": "backend", "titulo": "Mutação, velocidade e nomes", "detalhe": "mutate.mjs com diário, check 15 s → 0,6 s, bench 40 s → 13 s; design ganha reflow, tipografia e modo escuro" },
+  { "de": "2026-11-28 02:20", "ate": "2026-11-28 02:40", "skill": "auditoria", "titulo": "Nasce a banca-selo-auditoria", "detalhe": "Auditoria universal (Antigravity): segredos, sharp edges, supply chain, grafo de arquitetura e fp-check" },
+  { "de": "2026-11-28 09:50", "ate": "2026-11-28 10:02", "skill": "todas", "titulo": "Rodada 1: diagnóstico", "detalhe": "A própria auditoria roda nas 3 skills: 10 achados, 2 P1" },
+  { "de": "2026-11-28 10:02", "ate": "2026-11-28 10:45", "skill": "todas", "titulo": "Rodada 2: correção", "detalhe": "10 stacks + monorepo, segredos no git, OWASP API, Web Vitals, lockfile, CI, 34 testes" },
+  { "de": "2026-11-28 10:45", "ate": "2026-11-28 10:57", "skill": "todas", "titulo": "Avaliador independente", "detalhe": "Notas de 4 a 9; acha P0 (execução de código com --sem-executar)" },
+  { "de": "2026-11-28 10:57", "ate": "2026-11-28 11:11", "skill": "todas", "titulo": "Rodada 3: correção do P0", "detalhe": "Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier" },
+  { "de": "2026-11-28 11:11", "ate": "2026-11-28 11:26", "skill": "todas", "titulo": "Instalação e reavaliação", "detalhe": "Instalado no Claude e no Antigravity; segundo avaliador independente" },
+  { "de": "2026-11-28 11:26", "ate": "2026-11-28 23:59", "skill": "todas", "titulo": "Publicação", "detalhe": "PR, CI no GitHub (Linux/Windows), CHANGELOG, antigravity-skills republicado, linha do tempo (Claude + Antigravity)" }
+]
