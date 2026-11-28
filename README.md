@@ -37,13 +37,13 @@ As três seguem o mesmo método:
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="assets/linha-do-tempo-mobile.svg">
-    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 5 h 49 min de trabalho ativo e 1,3 mi de tokens gerados" width="100%">
+    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 6 h 50 min de trabalho ativo e 1,4 mi de tokens gerados" width="100%">
   </picture>
 </p>
 
-**Ordem dos dados:** os números seguem a sequência cronológica de criação (de `27/11 16:40` até `28/11 12:40`), do gráfico geral para o detalhamento por etapa na tabela abaixo:
+**Ordem dos dados:** os números seguem a sequência cronológica de criação (de `27/11 16:40` até `28/11 14:31`), do gráfico geral para o detalhamento por etapa na tabela abaixo:
 1. **Data e Hora** — janela de início de cada marco em horário de Brasília (UTC−3).
-2. **Etapa e Skill** — o que foi construído/corrigido e qual pilar atuou (`design`, `backend`, `auditoria` ou `as 3 skills`).
+2. **Etapa e Skill** — o que foi construído/corrigido e qual pilar atuou (`design`, `backend`, `auditoria` ou `as 4 skills`).
 3. **Tempo ativo** — soma dos intervalos `< 15 min` entre eventos das sessões principais (pausas longas ficam fora; subagentes paralelos não somam tempo duplicado).
 4. **Tokens gerados** — tokens de saída (`output_tokens`) produzidos no Claude Code e no Antigravity (incluindo subagentes).
 5. **Tokens processados** — entrada nova + gravação e leitura de cache reenviadas a cada resposta do modelo.
@@ -56,13 +56,14 @@ As três seguem o mesmo método:
 | 27/11 | 21:55 | **Nasce a banca-selo-backend**: Renomeia tudo para banca-selo; check em paralelo com cache, probe de contrato, bench medido, avaliador P0–P3 | backend | 90 min | 310.624 | 75.756.591 |
 | 28/11 | 00:57 | **Mutação, velocidade e nomes**: mutate.mjs com diário, check 15 s → 0,6 s, bench 40 s → 13 s; design ganha reflow, tipografia e modo escuro | backend | 33 min | 122.820 | 47.693.906 |
 | 28/11 | 02:20 | **Nasce a banca-selo-auditoria**: Auditoria universal (Antigravity): segredos, sharp edges, supply chain, grafo de arquitetura e fp-check | auditoria | 10 min | 62.567 | 8.774.838 |
-| 28/11 | 09:50 | **Rodada 1: diagnóstico**: A própria auditoria roda nas 3 skills: 10 achados, 2 P1 | as 3 skills | 6 min | 19.862 | 3.402.218 |
-| 28/11 | 10:02 | **Rodada 2: correção**: 10 stacks + monorepo, segredos no git, OWASP API, Web Vitals, lockfile, CI, 34 testes | as 3 skills | 42 min | 201.490 | 42.392.715 |
-| 28/11 | 10:45 | **Avaliador independente**: Notas de 4 a 9; acha P0 (execução de código com --sem-executar) | as 3 skills | 11 min | 38.057 | 8.572.576 |
-| 28/11 | 10:57 | **Rodada 3: correção do P0**: Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier | as 3 skills | 13 min | 66.921 | 33.438.171 |
-| 28/11 | 11:11 | **Instalação e reavaliação**: Instalado no Claude e no Antigravity; segundo avaliador independente | as 3 skills | 14 min | 70.319 | 32.701.133 |
-| 28/11 | 11:26 | **Publicação e visual**: PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos e linha do tempo conjunta | as 3 skills | 72 min | 214.937 | 30.675.253 |
-| **Total** | | 27/11 16:40 → 28/11 12:40 | | **5 h 49 min** | **1.281.379** | **325.265.444** |
+| 28/11 | 09:50 | **Rodada 1: diagnóstico**: A própria auditoria roda nas 3 skills: 10 achados, 2 P1 | as 4 skills | 6 min | 19.862 | 3.402.218 |
+| 28/11 | 10:02 | **Rodada 2: correção**: 10 stacks + monorepo, segredos no git, OWASP API, Web Vitals, lockfile, CI, 34 testes | as 4 skills | 42 min | 201.490 | 42.392.715 |
+| 28/11 | 10:45 | **Avaliador independente**: Notas de 4 a 9; acha P0 (execução de código com --sem-executar) | as 4 skills | 11 min | 38.057 | 8.572.576 |
+| 28/11 | 10:57 | **Rodada 3: correção do P0**: Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier | as 4 skills | 13 min | 66.921 | 33.438.171 |
+| 28/11 | 11:11 | **Instalação e reavaliação**: Instalado no Claude e no Antigravity; segundo avaliador independente | as 4 skills | 14 min | 70.319 | 32.701.133 |
+| 28/11 | 11:26 | **Publicação, visual e GIFs**: PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos com auditoria, logo SKL Kubernetes e linha do tempo | as 4 skills | 76 min | 217.306 | 32.989.272 |
+| 28/11 | 12:45 | **Entrada única, triagem e auditoria 8+**: Nasce /banca-selo com triagem --rapido, grade, out/historico/ + backup, 5 bugs corrigidos e avaliador 8+ | as 4 skills | 57 min | 80.984 | 19.739.961 |
+| **Total** | | 27/11 16:40 → 28/11 14:31 | | **6 h 50 min** | **1.364.732** | **347.319.424** |
 
 Medido nos transcripts do Claude Code e do Antigravity (3 Claude + 2 Antigravity). Detalhamento narrativo em [Linha do tempo](#linha-do-tempo) e changelog por skill em [CHANGELOG.md](CHANGELOG.md).
 <!-- linha-do-tempo:fim -->
@@ -160,6 +161,7 @@ cd skills/banca-selo-design    && npm test && npm run lint   # página boa sem t
 - **Código compartilhado:** o `BLOCO COMUM` de `scripts/_lib.mjs` (auditoria e backend) e `tests/lint.mjs`/`tests/_helpers.mjs` (as 3) têm uma origem só, a `banca-selo-auditoria`. Edite lá e rode `node tools/sync-comum.mjs`; `--check` falha se algo divergir.
 - **Dependências vendorizadas da design:** `node tools/verificar-vendor.mjs` baixa os tarballs do npm, confere o sha512 do lockfile e compara arquivo a arquivo com `node_modules/`.
 - **CI** (`.github/workflows/ci.yml`): Linux e Windows, Node 20/22/24, as mesmas checagens acima, `verificar-vendor`, `npm audit` e a própria `banca-selo-auditoria` auditando este repositório. Roda em todo push, PR e toda segunda (vulnerabilidade nova sem precisar de commit). Dependabot abre PR para o npm da design e para as Actions (fixadas por SHA).
+- **Linha do tempo viva (regra padrão):** qualquer alteração no repositório deve ir acompanhada da atualização da linha do tempo (`docs/marcos.json`, `tools/medir-uso.mjs`, `tools/linha-do-tempo.mjs`, `CHANGELOG.md` e `README.md`).
 
 ## Linha do tempo
 
@@ -220,6 +222,10 @@ A própria `banca-selo-auditoria` foi rodada nas 3 skills, e cada achado foi cor
   - mutantes de Rust ignoram genéricos.
 - **Arquitetura:** código compartilhado dividido em `scripts/comum/` (processo, git, arquivos, segredos, plano, detectores), uma definição só de arquivo de teste, formatação com Prettier e nenhuma linha acima de 220 caracteres.
 - **Testes:** **51 testes** (auditoria 29, backend 14, design 8). Cada correção tem um teste que falharia sem ela.
+
+### 28/11/2026, tarde: visual, entrada única e auditoria 8+
+- **11:26 – 12:45 · Publicação, visual e GIFs:** PR #1 merged na `main`, CI verde em Linux e Windows, novas artes (`banner.png`, `fluxo.png`, `auditoria-arquitetura.png`), GIF em 4 atos (`demo-banca-selo.gif`) incluindo auditoria e linha do tempo, ordem **Como funciona** acima da linha do tempo, logo animado `SKL Kubernetes` nos créditos (`skl-creditos.gif`) e linha do tempo SVG desktop/mobile (`linha-do-tempo.svg`, `linha-do-tempo-mobile.svg`).
+- **12:45 – 14:29 · Entrada única `/banca-selo` e auditoria 8+:** nasce a skill `banca-selo` com detecção automática de projeto (front/back/fullstack/geral), triagem `--rapido` em todas as skills, grade conservadora (`estimativa` vs `alvo`) e histórico/backup seguro em `out/historico/` (`GUIA.md`). Auditoria sistemática encontrou e corrigiu 5 bugs + 3 achados do avaliador independente (CI da `banca-selo`, `detectores.mjs`, `.gitignore` e `README.md`), fechando **56 testes** (auditoria 29, backend 14, design 8, banca-selo 5) e todas as notas em **8+**.
 
 ## Deixar como padrão de entrega
 

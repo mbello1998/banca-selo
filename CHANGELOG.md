@@ -1,6 +1,6 @@
 # Changelog · banca-selo
 
-As três bancas (`design`, `backend`, `auditoria`) do primeiro rascunho até a versão auditada por ela mesma.
+As quatro skills (`banca-selo`, `design`, `backend`, `auditoria`) do primeiro rascunho até a versão auditada por ela mesma.
 Horários de Brasília (UTC−3).
 
 ## Linha do tempo
@@ -21,6 +21,9 @@ timeline
         Rodada 2 : 10 stacks, segredos no git, OWASP API, Web Vitals, 34 testes, CI
         Avaliador independente : notas 4 a 9 · P0 de execução de código achado
         Rodada 3 : P0 fechado, scripts/comum, 51 testes, instalado
+    section 28/11 · tarde
+        Visual e GIFs : PR #1 merged, artes, GIF 4 atos, SKL Kubernetes GIF, linha do tempo SVG
+        Entrada única 8+ : /banca-selo, triagem --rapido, out/historico/ + backup, 56 testes, tudo 8+
 ```
 
 ## Quanto custou chegar aqui

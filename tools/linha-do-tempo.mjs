@@ -12,7 +12,7 @@ const dados = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/linha-do-tempo.js
 const { total, marcos } = dados;
 
 const COR = { design: '#38bdf8', backend: '#10b981', auditoria: '#c084fc', todas: '#fbbf24' };
-const NOME = { design: 'design', backend: 'backend', auditoria: 'auditoria', todas: 'as 3 skills' };
+const NOME = { design: 'design', backend: 'backend', auditoria: 'auditoria', todas: 'as 4 skills' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = (n) => n.toLocaleString('pt-BR');
 const mi = (n) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : `${Math.round(n / 1e3)} mil`);
@@ -222,7 +222,7 @@ const bloco = `<!-- linha-do-tempo:inicio (gerado por tools/linha-do-tempo.mjs; 
 
 **Ordem dos dados:** os números seguem a sequência cronológica de criação (de \`${dia(total.inicio)} ${hora(total.inicio)}\` até \`${dia(total.ultimo)} ${hora(total.ultimo)}\`), do gráfico geral para o detalhamento por etapa na tabela abaixo:
 1. **Data e Hora** — janela de início de cada marco em horário de Brasília (UTC−3).
-2. **Etapa e Skill** — o que foi construído/corrigido e qual pilar atuou (\`design\`, \`backend\`, \`auditoria\` ou \`as 3 skills\`).
+2. **Etapa e Skill** — o que foi construído/corrigido e qual pilar atuou (\`design\`, \`backend\`, \`auditoria\` ou \`as 4 skills\`).
 3. **Tempo ativo** — soma dos intervalos \`< 15 min\` entre eventos das sessões principais (pausas longas ficam fora; subagentes paralelos não somam tempo duplicado).
 4. **Tokens gerados** — tokens de saída (\`output_tokens\`) produzidos no Claude Code e no Antigravity (incluindo subagentes).
 5. **Tokens processados** — entrada nova + gravação e leitura de cache reenviadas a cada resposta do modelo.
