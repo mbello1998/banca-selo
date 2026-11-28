@@ -220,14 +220,21 @@ const bloco = `<!-- linha-do-tempo:inicio (gerado por tools/linha-do-tempo.mjs; 
   </picture>
 </p>
 
+**Ordem dos dados:** os números seguem a sequência cronológica de criação (de \`${dia(total.inicio)} ${hora(total.inicio)}\` até \`${dia(total.ultimo)} ${hora(total.ultimo)}\`), do gráfico geral para o detalhamento por etapa na tabela abaixo:
+1. **Data e Hora** — janela de início de cada marco em horário de Brasília (UTC−3).
+2. **Etapa e Skill** — o que foi construído/corrigido e qual pilar atuou (\`design\`, \`backend\`, \`auditoria\` ou \`as 3 skills\`).
+3. **Tempo ativo** — soma dos intervalos \`< 15 min\` entre eventos das sessões principais (pausas longas ficam fora; subagentes paralelos não somam tempo duplicado).
+4. **Tokens gerados** — tokens de saída (\`output_tokens\`) produzidos no Claude Code e no Antigravity (incluindo subagentes).
+5. **Tokens processados** — entrada nova + gravação e leitura de cache reenviadas a cada resposta do modelo.
+
 ${tabela}
 
-Tempo ativo conta só os intervalos de trabalho (pausas de mais de 15 min ficam fora). "Processados" inclui o contexto relido do cache a cada resposta. Medido nos transcripts do Claude Code e do Antigravity (${sessLabel}).${total.naoMedidos.length ? ` Sem medida: ${total.naoMedidos.join(', ')}.` : ''} Changelog por skill: [CHANGELOG.md](CHANGELOG.md).
+Medido nos transcripts do Claude Code e do Antigravity (${sessLabel}).${total.naoMedidos.length ? ` Sem medida: ${total.naoMedidos.join(', ')}.` : ''} Detalhamento narrativo em [Linha do tempo](#linha-do-tempo) e changelog por skill em [CHANGELOG.md](CHANGELOG.md).
 <!-- linha-do-tempo:fim -->`;
 const README = path.join(ROOT, 'README.md');
 let readme = fs.readFileSync(README, 'utf8').replace(/\r\n/g, '\n');
 const re = /<!-- linha-do-tempo:inicio[\s\S]*?<!-- linha-do-tempo:fim -->/;
 if (re.test(readme)) readme = readme.replace(re, () => bloco);
-else readme = readme.replace(/\n## Como funciona na prática/, () => `\n${bloco}\n\n## Como funciona na prática`);
+else readme = readme.replace(/\n## Instalar/, () => `\n${bloco}\n\n## Instalar`);
 fs.writeFileSync(README, readme);
 console.log(`assets/linha-do-tempo.svg, assets/linha-do-tempo-mobile.svg (${marcos.length} etapas) e README.md atualizados`);

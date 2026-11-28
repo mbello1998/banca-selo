@@ -10,39 +10,10 @@ Três skills para **Claude Code** e **Antigravity** que formam um ecossistema co
 | `banca-selo-backend` | Backend: API, serviço, worker, script, CLI, migração | `/banca-selo-backend` |
 | `banca-selo-auditoria` | Auditoria universal de qualquer repositório, stack ou linguagem | `/banca-selo-auditoria` |
 
-<!-- linha-do-tempo:inicio (gerado por tools/linha-do-tempo.mjs; nao edite a mao) -->
-## Linha do tempo do projeto
-
-<p align="center">
-  <picture>
-    <source media="(max-width: 640px)" srcset="assets/linha-do-tempo-mobile.svg">
-    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 5 h 17 min de trabalho ativo e 1,2 mi de tokens gerados" width="100%">
-  </picture>
-</p>
-
-| Data | Hora | Etapa | Skill | Tempo ativo | Tokens gerados | Tokens processados |
-|---|---|---|---|---:|---:|---:|
-| 27/11 | 16:40 | **Nasce o contrato-de-estilo**: Padrão de design para qualquer interface; publicado no GitHub como regra padrão de entrega | design | 18 min | 20.382 | 3.101.710 |
-| 27/11 | 17:45 | **check.mjs e shoot.mjs**: axe-core, alvos de toque, rolagem, foco e cor solta; capturas antes/depois em 360/768/1440 px | design | 8 min | 32.315 | 2.600.399 |
-| 27/11 | 17:55 | **Rubrica e avaliador separado**: Âncoras 4/6/8/10, avaliador que só vê as imagens, limite de 4 rodadas, dependências vendorizadas | design | 32 min | 121.085 | 36.155.934 |
-| 27/11 | 21:55 | **Nasce a banca-selo-backend**: Renomeia tudo para banca-selo; check em paralelo com cache, probe de contrato, bench medido, avaliador P0–P3 | backend | 90 min | 310.624 | 75.756.591 |
-| 28/11 | 00:57 | **Mutação, velocidade e nomes**: mutate.mjs com diário, check 15 s → 0,6 s, bench 40 s → 13 s; design ganha reflow, tipografia e modo escuro | backend | 33 min | 122.820 | 47.693.906 |
-| 28/11 | 02:20 | **Nasce a banca-selo-auditoria**: Auditoria universal (Antigravity): segredos, sharp edges, supply chain, grafo de arquitetura e fp-check | auditoria | 10 min | 62.567 | 8.774.838 |
-| 28/11 | 09:50 | **Rodada 1: diagnóstico**: A própria auditoria roda nas 3 skills: 10 achados, 2 P1 | as 3 skills | 6 min | 19.862 | 3.402.218 |
-| 28/11 | 10:02 | **Rodada 2: correção**: 10 stacks + monorepo, segredos no git, OWASP API, Web Vitals, lockfile, CI, 34 testes | as 3 skills | 42 min | 201.490 | 42.392.715 |
-| 28/11 | 10:45 | **Avaliador independente**: Notas de 4 a 9; acha P0 (execução de código com --sem-executar) | as 3 skills | 11 min | 38.057 | 8.572.576 |
-| 28/11 | 10:57 | **Rodada 3: correção do P0**: Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier | as 3 skills | 13 min | 66.921 | 33.438.171 |
-| 28/11 | 11:11 | **Instalação e reavaliação**: Instalado no Claude e no Antigravity; segundo avaliador independente | as 3 skills | 14 min | 70.319 | 32.701.133 |
-| 28/11 | 11:26 | **Publicação e visual**: PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos e linha do tempo conjunta | as 3 skills | 40 min | 178.730 | 21.935.389 |
-| **Total** | | 27/11 16:40 → 28/11 12:08 | | **5 h 17 min** | **1.245.172** | **316.525.580** |
-
-Tempo ativo conta só os intervalos de trabalho (pausas de mais de 15 min ficam fora). "Processados" inclui o contexto relido do cache a cada resposta. Medido nos transcripts do Claude Code e do Antigravity (3 Claude + 2 Antigravity). Changelog por skill: [CHANGELOG.md](CHANGELOG.md).
-<!-- linha-do-tempo:fim -->
-
 ## Como funciona na prática
 
 <p align="center">
-  <img src="assets/demo-banca-selo.gif" alt="Demonstração das três skills rodando testes automáticos, mutação, bench, auditoria e entrega 8+" width="100%">
+  <img src="assets/demo-banca-selo.gif" alt="Demonstração em 4 atos: Design, Backend, Auditoria Universal e Linha do Tempo conjunta" width="100%">
 </p>
 
 <p align="center">
@@ -58,6 +29,42 @@ As três seguem o mesmo método:
 - **Modo rápido vs. completo:** rápido para ajustes pontuais (1 rodada); completo para trabalho novo ou auditoria inteira (até 4 rodadas com relatório de parada).
 
 > Antes as duas primeiras se chamavam `contrato-de-estilo` e `contrato-de-backend`. O link antigo do repositório redireciona para este.
+
+<!-- linha-do-tempo:inicio (gerado por tools/linha-do-tempo.mjs; nao edite a mao) -->
+## Linha do tempo do projeto
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset="assets/linha-do-tempo-mobile.svg">
+    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 5 h 49 min de trabalho ativo e 1,3 mi de tokens gerados" width="100%">
+  </picture>
+</p>
+
+**Ordem dos dados:** os números seguem a sequência cronológica de criação (de `27/11 16:40` até `28/11 12:40`), do gráfico geral para o detalhamento por etapa na tabela abaixo:
+1. **Data e Hora** — janela de início de cada marco em horário de Brasília (UTC−3).
+2. **Etapa e Skill** — o que foi construído/corrigido e qual pilar atuou (`design`, `backend`, `auditoria` ou `as 3 skills`).
+3. **Tempo ativo** — soma dos intervalos `< 15 min` entre eventos das sessões principais (pausas longas ficam fora; subagentes paralelos não somam tempo duplicado).
+4. **Tokens gerados** — tokens de saída (`output_tokens`) produzidos no Claude Code e no Antigravity (incluindo subagentes).
+5. **Tokens processados** — entrada nova + gravação e leitura de cache reenviadas a cada resposta do modelo.
+
+| Data | Hora | Etapa | Skill | Tempo ativo | Tokens gerados | Tokens processados |
+|---|---|---|---|---:|---:|---:|
+| 27/11 | 16:40 | **Nasce o contrato-de-estilo**: Padrão de design para qualquer interface; publicado no GitHub como regra padrão de entrega | design | 18 min | 20.382 | 3.101.710 |
+| 27/11 | 17:45 | **check.mjs e shoot.mjs**: axe-core, alvos de toque, rolagem, foco e cor solta; capturas antes/depois em 360/768/1440 px | design | 8 min | 32.315 | 2.600.399 |
+| 27/11 | 17:55 | **Rubrica e avaliador separado**: Âncoras 4/6/8/10, avaliador que só vê as imagens, limite de 4 rodadas, dependências vendorizadas | design | 32 min | 121.085 | 36.155.934 |
+| 27/11 | 21:55 | **Nasce a banca-selo-backend**: Renomeia tudo para banca-selo; check em paralelo com cache, probe de contrato, bench medido, avaliador P0–P3 | backend | 90 min | 310.624 | 75.756.591 |
+| 28/11 | 00:57 | **Mutação, velocidade e nomes**: mutate.mjs com diário, check 15 s → 0,6 s, bench 40 s → 13 s; design ganha reflow, tipografia e modo escuro | backend | 33 min | 122.820 | 47.693.906 |
+| 28/11 | 02:20 | **Nasce a banca-selo-auditoria**: Auditoria universal (Antigravity): segredos, sharp edges, supply chain, grafo de arquitetura e fp-check | auditoria | 10 min | 62.567 | 8.774.838 |
+| 28/11 | 09:50 | **Rodada 1: diagnóstico**: A própria auditoria roda nas 3 skills: 10 achados, 2 P1 | as 3 skills | 6 min | 19.862 | 3.402.218 |
+| 28/11 | 10:02 | **Rodada 2: correção**: 10 stacks + monorepo, segredos no git, OWASP API, Web Vitals, lockfile, CI, 34 testes | as 3 skills | 42 min | 201.490 | 42.392.715 |
+| 28/11 | 10:45 | **Avaliador independente**: Notas de 4 a 9; acha P0 (execução de código com --sem-executar) | as 3 skills | 11 min | 38.057 | 8.572.576 |
+| 28/11 | 10:57 | **Rodada 3: correção do P0**: Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier | as 3 skills | 13 min | 66.921 | 33.438.171 |
+| 28/11 | 11:11 | **Instalação e reavaliação**: Instalado no Claude e no Antigravity; segundo avaliador independente | as 3 skills | 14 min | 70.319 | 32.701.133 |
+| 28/11 | 11:26 | **Publicação e visual**: PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos e linha do tempo conjunta | as 3 skills | 72 min | 214.937 | 30.675.253 |
+| **Total** | | 27/11 16:40 → 28/11 12:40 | | **5 h 49 min** | **1.281.379** | **325.265.444** |
+
+Medido nos transcripts do Claude Code e do Antigravity (3 Claude + 2 Antigravity). Detalhamento narrativo em [Linha do tempo](#linha-do-tempo) e changelog por skill em [CHANGELOG.md](CHANGELOG.md).
+<!-- linha-do-tempo:fim -->
 
 ## Instalar
 
@@ -232,4 +239,8 @@ Skills: MIT. Dependências inclusas na `banca-selo-design`: `playwright-core` (A
 
 ## Créditos
 
-SKL Developers.
+<p align="center">
+  <img src="assets/skl-creditos.gif" alt="SKL Developers · SKL Kubernetes — cluster de qualidade banca-selo" width="100%">
+</p>
+
+**SKL Developers.**

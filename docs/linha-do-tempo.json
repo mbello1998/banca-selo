@@ -1,13 +1,13 @@
 {
-  "geradoEm": "2026-11-28 12:08",
+  "geradoEm": "2026-11-28 12:40",
   "fonte": "transcripts do Claude Code e do Antigravity (usage de cada resposta)",
   "total": {
     "inicio": "2026-11-27 16:40",
-    "ultimo": "2026-11-28 12:08",
-    "ativoMin": 317,
-    "respostas": 1001,
-    "tokensSaida": 1245172,
-    "tokensTotal": 316525580,
+    "ultimo": "2026-11-28 12:40",
+    "ativoMin": 349,
+    "respostas": 1029,
+    "tokensSaida": 1281379,
+    "tokensTotal": 325265444,
     "sessoes": 5,
     "claudeSessoes": 3,
     "antigravitySessoes": 2,
@@ -163,11 +163,11 @@
       "skill": "todas",
       "titulo": "Publicação e visual",
       "detalhe": "PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos e linha do tempo conjunta",
-      "ativoMin": 40,
-      "respostas": 102,
-      "subagentes": 12,
-      "tokensSaida": 178730,
-      "tokensTotal": 21935389,
+      "ativoMin": 72,
+      "respostas": 130,
+      "subagentes": 15,
+      "tokensSaida": 214937,
+      "tokensTotal": 30675253,
       "medido": true
     }
   ]
