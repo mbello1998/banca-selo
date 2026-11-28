@@ -1,13 +1,13 @@
 {
-  "geradoEm": "2026-11-28 14:31",
+  "geradoEm": "2026-11-28 14:36",
   "fonte": "transcripts do Claude Code e do Antigravity (usage de cada resposta)",
   "total": {
     "inicio": "2026-11-27 16:40",
-    "ultimo": "2026-11-28 14:31",
-    "ativoMin": 410,
-    "respostas": 1116,
-    "tokensSaida": 1364732,
-    "tokensTotal": 347319424,
+    "ultimo": "2026-11-28 14:36",
+    "ativoMin": 415,
+    "respostas": 1121,
+    "tokensSaida": 1367646,
+    "tokensTotal": 347821227,
     "sessoes": 5,
     "claudeSessoes": 3,
     "antigravitySessoes": 2,
@@ -175,12 +175,12 @@
       "ate": "2026-11-28 23:59",
       "skill": "todas",
       "titulo": "Entrada única, triagem e auditoria 8+",
-      "detalhe": "Nasce /banca-selo com triagem --rapido, grade, out/historico/ + backup, 5 bugs corrigidos e avaliador 8+",
-      "ativoMin": 57,
-      "respostas": 81,
+      "detalhe": "Nasce /banca-selo, triagem --rapido, out/historico/ + backup, 5 bugs corrigidos, avaliador 8+ e guia Antigravity",
+      "ativoMin": 62,
+      "respostas": 86,
       "subagentes": 16,
-      "tokensSaida": 80984,
-      "tokensTotal": 19739961,
+      "tokensSaida": 83898,
+      "tokensTotal": 20241764,
       "medido": true
     }
   ]

@@ -11,5 +11,5 @@
   { "de": "2026-11-28 10:57", "ate": "2026-11-28 11:11", "skill": "todas", "titulo": "Rodada 3: correção do P0", "detalhe": "Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier" },
   { "de": "2026-11-28 11:11", "ate": "2026-11-28 11:26", "skill": "todas", "titulo": "Instalação e reavaliação", "detalhe": "Instalado no Claude e no Antigravity; segundo avaliador independente" },
   { "de": "2026-11-28 11:26", "ate": "2026-11-28 12:45", "skill": "todas", "titulo": "Publicação, visual e GIFs", "detalhe": "PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos com auditoria, logo SKL Kubernetes e linha do tempo" },
-  { "de": "2026-11-28 12:45", "ate": "2026-11-28 23:59", "skill": "todas", "titulo": "Entrada única, triagem e auditoria 8+", "detalhe": "Nasce /banca-selo com triagem --rapido, grade, out/historico/ + backup, 5 bugs corrigidos e avaliador 8+" }
+  { "de": "2026-11-28 12:45", "ate": "2026-11-28 23:59", "skill": "todas", "titulo": "Entrada única, triagem e auditoria 8+", "detalhe": "Nasce /banca-selo, triagem --rapido, out/historico/ + backup, 5 bugs corrigidos, avaliador 8+ e guia Antigravity" }
 ]

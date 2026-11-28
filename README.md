@@ -37,11 +37,11 @@ As três seguem o mesmo método:
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="assets/linha-do-tempo-mobile.svg">
-    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 6 h 50 min de trabalho ativo e 1,4 mi de tokens gerados" width="100%">
+    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 6 h 55 min de trabalho ativo e 1,4 mi de tokens gerados" width="100%">
   </picture>
 </p>
 
-**Ordem dos dados:** os números seguem a sequência cronológica de criação (de `27/11 16:40` até `28/11 14:31`), do gráfico geral para o detalhamento por etapa na tabela abaixo:
+**Ordem dos dados:** os números seguem a sequência cronológica de criação (de `27/11 16:40` até `28/11 14:36`), do gráfico geral para o detalhamento por etapa na tabela abaixo:
 1. **Data e Hora** — janela de início de cada marco em horário de Brasília (UTC−3).
 2. **Etapa e Skill** — o que foi construído/corrigido e qual pilar atuou (`design`, `backend`, `auditoria` ou `as 4 skills`).
 3. **Tempo ativo** — soma dos intervalos `< 15 min` entre eventos das sessões principais (pausas longas ficam fora; subagentes paralelos não somam tempo duplicado).
@@ -62,8 +62,8 @@ As três seguem o mesmo método:
 | 28/11 | 10:57 | **Rodada 3: correção do P0**: Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier | as 4 skills | 13 min | 66.921 | 33.438.171 |
 | 28/11 | 11:11 | **Instalação e reavaliação**: Instalado no Claude e no Antigravity; segundo avaliador independente | as 4 skills | 14 min | 70.319 | 32.701.133 |
 | 28/11 | 11:26 | **Publicação, visual e GIFs**: PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos com auditoria, logo SKL Kubernetes e linha do tempo | as 4 skills | 76 min | 217.306 | 32.989.272 |
-| 28/11 | 12:45 | **Entrada única, triagem e auditoria 8+**: Nasce /banca-selo com triagem --rapido, grade, out/historico/ + backup, 5 bugs corrigidos e avaliador 8+ | as 4 skills | 57 min | 80.984 | 19.739.961 |
-| **Total** | | 27/11 16:40 → 28/11 14:31 | | **6 h 50 min** | **1.364.732** | **347.319.424** |
+| 28/11 | 12:45 | **Entrada única, triagem e auditoria 8+**: Nasce /banca-selo, triagem --rapido, out/historico/ + backup, 5 bugs corrigidos, avaliador 8+ e guia Antigravity | as 4 skills | 62 min | 83.898 | 20.241.764 |
+| **Total** | | 27/11 16:40 → 28/11 14:36 | | **6 h 55 min** | **1.367.646** | **347.821.227** |
 
 Medido nos transcripts do Claude Code e do Antigravity (3 Claude + 2 Antigravity). Detalhamento narrativo em [Linha do tempo](#linha-do-tempo) e changelog por skill em [CHANGELOG.md](CHANGELOG.md).
 <!-- linha-do-tempo:fim -->
@@ -90,7 +90,23 @@ Reinicie o Claude Code. Só precisa de Node 18+. Não tem `npm install`.
 
 ### Antigravity
 
-As três skills também estão empacotadas no repositório [antigravity-skills](https://github.com/mbello1998/antigravity-skills) (plugin `claude-skills`), com suporte nativo a `invoke_subagent` e regra `always_on` para `banca-selo-design`.
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/mbello1998/banca-selo
+Copy-Item -Recurse banca-selo\skills\* $HOME\.agents\skills\
+```
+
+macOS / Linux:
+
+```bash
+git clone https://github.com/mbello1998/banca-selo
+cp -r banca-selo/skills/* ~/.agents/skills/
+```
+
+Reinicie o Antigravity (ou recarregue a janela). Só precisa de Node 18+.
+
+> **Usa o plugin `claude-skills`?** As quatro skills também estão empacotadas em [antigravity-skills](https://github.com/mbello1998/antigravity-skills) (plugin `claude-skills`), com suporte nativo a `invoke_subagent` e regra `always_on` para `banca-selo-design` — para atualizar só as skills do plugin, copie para `$HOME\.gemini\config\plugins\claude-skills\skills\` (Windows) ou `~/.gemini/config/plugins/claude-skills/skills/` (macOS/Linux).
 
 ## banca-selo-design
 
