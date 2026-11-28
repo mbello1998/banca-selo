@@ -19,6 +19,13 @@ Ao terminar uma tarefa de backend:
 
 Tarefa que mexe em backend **e** interface: este contrato no backend, `banca-selo-design` nas telas.
 
+### 0.1 Triagem rápida na chamada direta (antes do fluxo completo)
+
+Quando o usuário chamar `/banca-selo-backend` diretamente num projeto ("revisa o backend", "passa a banca no backend"):
+1. Rode primeiro o olhar rápido sem subir servidor nem rodar `bench`/`mutate`: `node "${CLAUDE_SKILL_DIR}/../banca-selo/scripts/triagem.mjs" --pilar backend --out out/triagem.json --historico` (ou `check.mjs --rapido`).
+2. Mostre os pontos ruins, a grade conservadora (`estimativa atual` vs `alvo realista`, sem prometer `10`) e o caminho de `out/historico/GUIA.md`.
+3. Peça o aceite do usuário antes de editar código ou rodar `probe`/`bench`/`mutate`/4 rodadas. Ao final das rodadas normais, salve o comparativo com `historico.mjs`.
+
 ### O "antes" quando a tarefa já terminou
 
 1. **Capturar no início da próxima vez.** Ao começar qualquer tarefa com API, rodar `probe.mjs --label before` antes de editar.

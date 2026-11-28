@@ -19,6 +19,14 @@ Este contrato é o padrão de qualidade de todo projeto. Ao terminar uma tarefa 
 
 Tarefas sem interface (backend, script, config) não passam pelo loop.
 
+### 0.1 Triagem rápida na chamada direta (antes do fluxo completo)
+
+Quando o usuário chamar `/banca-selo-design` diretamente num projeto ("olha o visual", "passa a banca aqui"):
+1. Rode primeiro o olhar rápido sem editar nada: `node "${CLAUDE_SKILL_DIR}/../banca-selo/scripts/triagem.mjs" --pilar design --out out/triagem.json --historico` (e `check.mjs --rapido` se já houver HTML/URL no ar).
+2. Mostre os pontos ruins, a grade conservadora (`estimativa atual` vs `alvo realista`, sem prometer `10`) e o caminho de `out/historico/GUIA.md`.
+3. Peça o aceite do usuário antes de editar código, capturar `shoot.mjs` ou iniciar rodadas.
+4. *Exceção pós-edição:* quando a skill dispara automaticamente pela regra `always_on` ao fim de uma mudança de UI que você acabou de implementar, siga direto no loop de entrega nas telas afetadas e registre no final com `historico.mjs`.
+
 ### O "antes" quando a tarefa já terminou
 
 Como o contrato roda no fim, o "antes" pode não ter sido capturado. Em ordem de preferência:

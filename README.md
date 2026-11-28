@@ -6,6 +6,7 @@ Três skills para **Claude Code** e **Antigravity** que formam um ecossistema co
 
 | Skill | Para quê | Comando |
 |---|---|---|
+| `banca-selo` | Entrada única: detecta front/back/fullstack, faz triagem rápida, gera grade conservadora e salva histórico/backup em `out/historico/` | `/banca-selo` |
 | `banca-selo-design` | Interface: site, app web, app mobile, programa desktop | `/banca-selo-design` |
 | `banca-selo-backend` | Backend: API, serviço, worker, script, CLI, migração | `/banca-selo-backend` |
 | `banca-selo-auditoria` | Auditoria universal de qualquer repositório, stack ou linguagem | `/banca-selo-auditoria` |

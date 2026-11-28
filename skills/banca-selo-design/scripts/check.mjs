@@ -125,8 +125,13 @@ async function medirDesempenho(browser, url) {
 }
 
 const o = args();
+const rapido = !!o.rapido;
+if (rapido) {
+  if (!o['no-perf']) o['no-perf'] = true;
+  if (!o['no-dark']) o['no-dark'] = true;
+}
 const axeSource = loadAxe();
-const widths = list(o.widths, ['360', '1440']).map(Number);
+const widths = list(o.widths, rapido ? ['360'] : ['360', '1440']).map(Number);
 const outFile = path.resolve(o.out && o.out !== true ? o.out : 'out/check.json');
 
 // ---------- checagens dentro da pagina ----------

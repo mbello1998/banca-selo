@@ -50,8 +50,9 @@ process.on('unhandledRejection', (e) => {
 
 const t0 = Date.now();
 const o = args();
-const semExecutar = !!o['sem-executar'];
-const skip = new Set([...list(o.skip, []), ...(semExecutar ? ['testes', 'tipos', 'lint'] : [])]);
+const rapido = !!o.rapido;
+const semExecutar = !!o['sem-executar'] || rapido;
+const skip = new Set([...list(o.skip, []), ...(semExecutar ? ['testes', 'tipos', 'lint'] : []), ...(rapido ? ['audit', 'historico'] : [])]);
 const roots = list(o.src, ['.']);
 const timeout = (Number(o.timeout) || 300) * 1000;
 const jobs = Math.max(1, Number(o.jobs) || 3);

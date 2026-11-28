@@ -59,8 +59,9 @@ process.on('unhandledRejection', (e) => {
 
 const t0 = Date.now();
 const o = args();
-const semExecutar = !!o['sem-executar'];
-const skip = new Set([...list(o.skip, []), ...(semExecutar ? ['testes', 'tipos', 'lint'] : [])]);
+const rapido = !!o.rapido;
+const semExecutar = !!o['sem-executar'] || rapido;
+const skip = new Set([...list(o.skip, []), ...(semExecutar ? ['testes', 'tipos', 'lint'] : []), ...(rapido ? ['audit'] : [])]);
 const base = o.base && o.base !== true ? String(o.base) : 'HEAD';
 const timeout = (Number(o.timeout) || 300) * 1000;
 const jobs = Math.max(1, Number(o.jobs) || 3);
@@ -73,7 +74,7 @@ let modo,
   linhas = new Map(),
   novos = new Set(),
   gitOk = false;
-const info = o.full ? null : gitInfo(base);
+const info = o.full || rapido ? null : gitInfo(base);
 if (info && info.erro) {
   console.error(`\n--base ${info.erro}. Use um ref valido (ex.: --base main) ou --full.\n`);
   process.exit(2);

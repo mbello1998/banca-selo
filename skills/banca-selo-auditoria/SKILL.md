@@ -19,6 +19,13 @@ O objetivo é separar **fato medido** de opinião, eliminar falsos positivos ant
    - **Somente leitura ("audita", "faz um diagnóstico", "onde estão os problemas"):** NÃO edite código do projeto. Rode os scripts, chame o avaliador, verifique os achados e entregue o **Relatório da Banca** com notas, evidências e plano de ação priorizado.
    - **Correção ("audita e corrige", "passa na banca até 8+"):** rode o loop de correção até todas as notas chegarem a **8+** (máximo 4 rodadas).
 
+### 0.1 Triagem rápida na chamada direta (antes do fluxo completo)
+
+Quando o usuário chamar `/banca-selo-auditoria` diretamente num projeto:
+1. Rode primeiro o olhar rápido sem executar testes nem `npm audit` de rede: `node "${CLAUDE_SKILL_DIR}/../banca-selo/scripts/triagem.mjs" --pilar auditoria --out out/triagem.json --historico` (ou `audit.mjs --rapido`).
+2. Mostre os pontos ruins, a grade conservadora (`estimativa atual` vs `alvo realista`, sem prometer `10`) e o caminho de `out/historico/GUIA.md`.
+3. Peça o aceite do usuário antes de rodar a auditoria pesada (`arch.mjs` + suíte completa) ou editar arquivos. Ao final de cada rodada normal, salve o comparativo com `historico.mjs`.
+
 ## 1. Modos e escala
 
 A profundidade adapta-se ao tamanho da base (`audit.mjs` / `arch.mjs` classificam automaticamente):

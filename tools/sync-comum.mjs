@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const S = (skill, f) => path.join(ROOT, 'skills', `banca-selo-${skill}`, f);
+const S = (skill, f) => path.join(ROOT, 'skills', skill === 'banca-selo' ? 'banca-selo' : `banca-selo-${skill}`, f);
 const ler = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const check = process.argv.includes('--check');
 const divergiu = [];
@@ -19,11 +19,11 @@ const divergiu = [];
 const comuns = fs
   .readdirSync(S('auditoria', 'scripts/comum'))
   .filter((f) => f.endsWith('.mjs'))
-  .map((f) => [`scripts/comum/${f}`, ['backend']]);
+  .map((f) => [`scripts/comum/${f}`, ['backend', 'banca-selo']]);
 const pares = [
   ...comuns,
-  ['tests/lint.mjs', ['backend', 'design']],
-  ['tests/_helpers.mjs', ['backend', 'design']],
+  ['tests/lint.mjs', ['backend', 'design', 'banca-selo']],
+  ['tests/_helpers.mjs', ['backend', 'design', 'banca-selo']],
   ['tests/comum.test.mjs', ['backend']],
   ['tests/arquitetura.test.mjs', ['backend', 'design']],
 ];
