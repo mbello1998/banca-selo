@@ -16,7 +16,7 @@ Três skills para **Claude Code** e **Antigravity** que formam um ecossistema co
 <p align="center">
   <picture>
     <source media="(max-width: 640px)" srcset="assets/linha-do-tempo-mobile.svg">
-    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 5 h 01 min de trabalho ativo e 1,2 mi de tokens gerados" width="100%">
+    <img src="assets/linha-do-tempo.svg" alt="Linha do tempo da banca-selo: 5 h 17 min de trabalho ativo e 1,2 mi de tokens gerados" width="100%">
   </picture>
 </p>
 
@@ -33,8 +33,8 @@ Três skills para **Claude Code** e **Antigravity** que formam um ecossistema co
 | 28/11 | 10:45 | **Avaliador independente**: Notas de 4 a 9; acha P0 (execução de código com --sem-executar) | as 3 skills | 11 min | 38.057 | 8.572.576 |
 | 28/11 | 10:57 | **Rodada 3: correção do P0**: Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier | as 3 skills | 13 min | 66.921 | 33.438.171 |
 | 28/11 | 11:11 | **Instalação e reavaliação**: Instalado no Claude e no Antigravity; segundo avaliador independente | as 3 skills | 14 min | 70.319 | 32.701.133 |
-| 28/11 | 11:26 | **Publicação**: PR, CI no GitHub (Linux/Windows), CHANGELOG, antigravity-skills republicado, linha do tempo (Claude + Antigravity) | as 3 skills | 24 min | 99.234 | 14.829.628 |
-| **Total** | | 27/11 16:40 → 28/11 11:52 | | **5 h 01 min** | **1.165.676** | **309.419.819** |
+| 28/11 | 11:26 | **Publicação e visual**: PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos e linha do tempo conjunta | as 3 skills | 40 min | 178.730 | 21.935.389 |
+| **Total** | | 27/11 16:40 → 28/11 12:08 | | **5 h 17 min** | **1.245.172** | **316.525.580** |
 
 Tempo ativo conta só os intervalos de trabalho (pausas de mais de 15 min ficam fora). "Processados" inclui o contexto relido do cache a cada resposta. Medido nos transcripts do Claude Code e do Antigravity (3 Claude + 2 Antigravity). Changelog por skill: [CHANGELOG.md](CHANGELOG.md).
 <!-- linha-do-tempo:fim -->

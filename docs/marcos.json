@@ -10,5 +10,5 @@
   { "de": "2026-11-28 10:45", "ate": "2026-11-28 10:57", "skill": "todas", "titulo": "Avaliador independente", "detalhe": "Notas de 4 a 9; acha P0 (execução de código com --sem-executar)" },
   { "de": "2026-11-28 10:57", "ate": "2026-11-28 11:11", "skill": "todas", "titulo": "Rodada 3: correção do P0", "detalhe": "Sonda Python isolada, fsmonitor, scripts/comum, 51 testes, Prettier" },
   { "de": "2026-11-28 11:11", "ate": "2026-11-28 11:26", "skill": "todas", "titulo": "Instalação e reavaliação", "detalhe": "Instalado no Claude e no Antigravity; segundo avaliador independente" },
-  { "de": "2026-11-28 11:26", "ate": "2026-11-28 23:59", "skill": "todas", "titulo": "Publicação", "detalhe": "PR, CI no GitHub (Linux/Windows), CHANGELOG, antigravity-skills republicado, linha do tempo (Claude + Antigravity)" }
+  { "de": "2026-11-28 11:26", "ate": "2026-11-28 23:59", "skill": "todas", "titulo": "Publicação e visual", "detalhe": "PR #1 merged, CI verde (Linux/Win), artes, GIF 4 atos e linha do tempo conjunta" }
 ]

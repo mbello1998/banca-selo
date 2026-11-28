@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dados = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/linha-do-tempo.json'), 'utf8'));
 const { total, marcos } = dados;
 
-const COR = { design: '#58a6ff', backend: '#3fb950', auditoria: '#f0883e', todas: '#bc8cff' };
+const COR = { design: '#38bdf8', backend: '#10b981', auditoria: '#c084fc', todas: '#fbbf24' };
 const NOME = { design: 'design', backend: 'backend', auditoria: 'auditoria', todas: 'as 3 skills' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = (n) => n.toLocaleString('pt-BR');
@@ -61,7 +61,7 @@ const W = 1000,
   LINHA = 102,
   H = TOPO + marcos.length * LINHA + 66;
 const caixa = (x, rotulo, valor, sub) =>
-  `<g transform="translate(${x},118)"><rect width="218" height="96" rx="14" fill="#161b22" stroke="#30363d"/>` +
+  `<g transform="translate(${x},118)"><rect width="218" height="96" rx="14" fill="#131b27" stroke="#263244"/>` +
   `<text x="18" y="30" class="rot">${esc(rotulo)}</text><text x="18" y="62" class="val">${esc(valor)}</text>` +
   `<text x="18" y="83" class="sub">${esc(sub)}</text></g>`;
 
@@ -74,13 +74,13 @@ const linhas = marcos
     const novoDia = i === 0 || dia(m.de) !== dia(marcos[i - 1].de);
     const dets = quebrar(m.detalhe);
     const detSvg = dets.map((t, idx) => `<text x="182" y="${y + 39 + idx * 19}" class="det">${esc(t)}</text>`).join('');
-    const trilha = `<rect x="754" y="${y + 32}" width="190" height="6" rx="3" fill="#21262d"/>`;
+    const trilha = `<rect x="754" y="${y + 32}" width="190" height="6" rx="3" fill="#1e293b"/>`;
     const preench = barra ? `<rect x="754" y="${y + 32}" width="${barra}" height="6" rx="3" fill="${cor}"/>` : '';
     return (
       (novoDia ? `<text x="40" y="${y + 25}" class="dia">${dia(m.de)}</text>` : '') +
       `<text x="40" y="${y + (novoDia ? 46 : 36)}" class="hora">${hora(m.de)}</text>` +
       `<circle cx="132" cy="${y + 33}" r="9" fill="${cor}"/><circle cx="132" cy="${y + 33}" r="15" fill="${cor}" opacity=".18"/>` +
-      `<rect x="160" y="${y - 10}" width="800" height="86" rx="12" fill="#161b22" stroke="#30363d"/>` +
+      `<rect x="160" y="${y - 10}" width="800" height="86" rx="12" fill="#131b27" stroke="#263244"/>` +
       `<rect x="160" y="${y - 10}" width="5" height="86" rx="2" fill="${cor}"/>` +
       `<text x="182" y="${y + 16}" class="tit">${esc(m.titulo)}</text>` +
       detSvg +
@@ -110,14 +110,14 @@ const svgDesktop = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height=
   .med { font-size: 13px; fill: #c9d1d9; font-variant-numeric: tabular-nums; }
   .rod { font-size: 13px; fill: #c9d1d9; }
 </style>
-<rect width="${W}" height="${H}" rx="22" fill="#0d1117"/>
+<rect width="${W}" height="${H}" rx="22" fill="#0b0f17" stroke="#1f2937"/>
 <text x="40" y="58" class="h1">banca-selo · linha do tempo</text>
 <text x="40" y="86" class="lead">Do primeiro rascunho (${esc(dia(total.inicio))} ${esc(hora(total.inicio))}) até agora: cada etapa, quando aconteceu, quanto tempo e quantos tokens custou.</text>
 ${caixa(40, 'tempo ativo', horas(total.ativoMin), sessLabel)}
 ${caixa(274, 'tokens gerados', mi(total.tokensSaida), `${num(total.tokensSaida)} de saída`)}
 ${caixa(508, 'tokens processados', mi(total.tokensTotal), 'contexto em cache')}
 ${caixa(742, 'respostas do modelo', num(total.respostas), `${marcos.length} etapas`)}
-<line x1="132" y1="${TOPO + 33}" x2="132" y2="${TOPO + (marcos.length - 1) * LINHA + 33}" stroke="#30363d" stroke-width="2"/>
+<line x1="132" y1="${TOPO + 33}" x2="132" y2="${TOPO + (marcos.length - 1) * LINHA + 33}" stroke="#263244" stroke-width="2"/>
 ${linhas}
 <text x="40" y="${H - 26}" class="rod">${esc(rodapeTxt)}</text>
 </svg>
@@ -126,7 +126,7 @@ ${linhas}
 // ---------- SVG Mobile (360 px) ----------
 const WM = 360;
 const kpiM = (x, y, rotulo, valor, sub) =>
-  `<g transform="translate(${x},${y})"><rect width="158" height="88" rx="12" fill="#161b22" stroke="#30363d"/>` +
+  `<g transform="translate(${x},${y})"><rect width="158" height="88" rx="12" fill="#131b27" stroke="#263244"/>` +
   `<text x="12" y="25" class="rot">${esc(rotulo)}</text><text x="12" y="55" class="val">${esc(valor)}</text>` +
   `<text x="12" y="76" class="sub">${esc(sub)}</text></g>`;
 
@@ -143,11 +143,11 @@ const cardsMobile = marcos
     nosMobile.push(cy);
     const detSvg = dets.map((t, idx) => `<text x="48" y="${ym + 72 + idx * 24}" class="det">${esc(t)}</text>`).join('');
     const yBar = ym + 68 + dets.length * 24;
-    const trilha = `<rect x="48" y="${yBar}" width="282" height="6" rx="3" fill="#21262d"/>`;
+    const trilha = `<rect x="48" y="${yBar}" width="282" height="6" rx="3" fill="#1e293b"/>`;
     const preench = barra ? `<rect x="48" y="${yBar}" width="${barra}" height="6" rx="3" fill="${cor}"/>` : '';
     const bloco =
       `<circle cx="15" cy="${cy}" r="6" fill="${cor}"/><circle cx="15" cy="${cy}" r="10" fill="${cor}" opacity=".18"/>` +
-      `<rect x="32" y="${ym}" width="312" height="${cardH}" rx="12" fill="#161b22" stroke="#30363d"/>` +
+      `<rect x="32" y="${ym}" width="312" height="${cardH}" rx="12" fill="#131b27" stroke="#263244"/>` +
       `<rect x="32" y="${ym}" width="4" height="${cardH}" rx="2" fill="${cor}"/>` +
       `<text x="48" y="${ym + 23}" class="hora">${dia(m.de)} · ${hora(m.de)}</text>` +
       `<text x="330" y="${ym + 23}" class="tag" fill="${cor}" text-anchor="end">${esc(NOME[m.skill] || m.skill)}</text>` +
@@ -182,7 +182,7 @@ const svgMobile = `<svg xmlns="http://www.w3.org/2000/svg" width="${WM}" height=
   .med { font-size: 14px; fill: #c9d1d9; font-variant-numeric: tabular-nums; }
   .rod { font-size: 14px; fill: #c9d1d9; }
 </style>
-<rect width="${WM}" height="${HM}" rx="18" fill="#0d1117"/>
+<rect width="${WM}" height="${HM}" rx="18" fill="#0b0f17" stroke="#1f2937"/>
 <text x="16" y="38" class="h1">banca-selo · linha do tempo</text>
 <text x="16" y="61" class="lead">De ${esc(dia(total.inicio))} ${esc(hora(total.inicio))} até agora: etapas,</text>
 <text x="16" y="81" class="lead">tempo ativo e tokens por rodada.</text>
@@ -190,7 +190,7 @@ ${kpiM(16, 98, 'tempo ativo', horas(total.ativoMin), sessMobile)}
 ${kpiM(186, 98, 'tokens gerados', mi(total.tokensSaida), `${num(total.tokensSaida)} de saída`)}
 ${kpiM(16, 198, 'processados', mi(total.tokensTotal), 'contexto em cache')}
 ${kpiM(186, 198, 'respostas', num(total.respostas), `${marcos.length} etapas`)}
-<line x1="15" y1="${nosMobile[0]}" x2="15" y2="${nosMobile[nosMobile.length - 1]}" stroke="#30363d" stroke-width="2"/>
+<line x1="15" y1="${nosMobile[0]}" x2="15" y2="${nosMobile[nosMobile.length - 1]}" stroke="#263244" stroke-width="2"/>
 ${cardsMobile}
 ${rodMobileSvg}
 </svg>
