@@ -1,0 +1,2 @@
+# dependencias vendorizadas da design: bytes exatos do tarball do npm (tools/verificar-vendor.mjs confere no CI)
+skills/banca-selo-design/node_modules/** -text
