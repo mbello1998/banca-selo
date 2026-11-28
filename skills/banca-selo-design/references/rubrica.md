@@ -1,4 +1,4 @@
-# Rubrica do contrato de estilo
+# Rubrica da banca-selo · design
 
 Âncoras para dar nota sem chute. Use a âncora mais alta que a tela cumpre **por inteiro**. Se cumpre o 8 e só parte do 10, a nota é 8 ou 9.
 Os tetos do `check.mjs` vêm antes de tudo: critério com falha automática não passa de 6.

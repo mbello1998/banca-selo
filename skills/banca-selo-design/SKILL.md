@@ -1,9 +1,9 @@
 ---
-name: contrato-de-estilo
-description: Contrato de estilo para melhorar o design de qualquer interface — site, app web, app mobile ou programa desktop — sem quebrar o que funciona. Checagens automáticas (axe-core, alvos de toque, rolagem horizontal, texto cortado, foco visível, cor solta fora dos tokens) limitam as notas; rubrica com âncoras 4/6/8/10; avaliador separado que só vê as imagens; captura antes/depois em 360/768/1440 px; modo rápido para ajustes e completo (máx. 4 rodadas) para telas novas. Dependências inclusas. Use SEMPRE ao terminar qualquer trabalho que mexa em interface (tela, página, componente, estilo) em qualquer projeto, antes de declarar pronto. Use também quando o usuário pedir "melhora o design", "deixa mais bonito", "dá um upgrade visual", "aplica o contrato de estilo" ou invocar /contrato-de-estilo.
+name: banca-selo-design
+description: Banca-selo de design (antigo contrato-de-estilo) — banca avaliadora que só dá o selo de entrega quando todas as notas chegam a 8+. Melhora o design de qualquer interface — site, app web, app mobile ou programa desktop — sem quebrar o que funciona. Checagens automáticas (axe-core, alvos de toque, rolagem horizontal, texto cortado, foco visível, cor solta fora dos tokens) limitam as notas; rubrica com âncoras 4/6/8/10; avaliador separado que só vê as imagens; captura antes/depois em 360/768/1440 px; modo rápido para ajustes e completo (máx. 4 rodadas) para telas novas. Dependências inclusas. Use SEMPRE ao terminar qualquer trabalho que mexa em interface (tela, página, componente, estilo) em qualquer projeto, antes de declarar pronto. Use também quando o usuário pedir "melhora o design", "deixa mais bonito", "dá um upgrade visual", "aplica a banca-selo", "passa na banca", "aplica o contrato de estilo" ou invocar /banca-selo-design.
 ---
 
-# Contrato de estilo
+# Banca-selo · design
 
 Melhoria de design para qualquer interface: site, app web, app mobile ou programa desktop.
 O objetivo é elevar o visual e a experiência sem quebrar o que já funciona.
@@ -31,7 +31,7 @@ Como o contrato roda no fim, o "antes" pode não ter sido capturado. Em ordem de
 
 | | Rápido | Completo |
 |---|---|---|
-| Quando | Ajuste em tela que já existe: cor, espaçamento, texto, um componente, até ~3 arquivos de estilo | Tela ou página nova, redesign, mudança de layout, pedido explícito ("aplica o contrato de estilo", "melhora o design") |
+| Quando | Ajuste em tela que já existe: cor, espaçamento, texto, um componente, até ~3 arquivos de estilo | Tela ou página nova, redesign, mudança de layout, pedido explícito ("aplica a banca-selo", "melhora o design") |
 | Captura | Só as telas afetadas, larguras 360 e 1440 | Todas as telas afetadas, larguras 360, 768 e 1440 |
 | Checagens | `check.mjs` obrigatório | `check.mjs` obrigatório |
 | Notas | Você mesmo, com a rubrica, só nos critérios que a tarefa tocou | Avaliador separado (subagente), com a rubrica, em todos os critérios |
@@ -56,7 +56,7 @@ Pare antes da 4ª também se duas rodadas seguidas não subirem nenhuma nota: o 
 
 ## 2. Ferramentas (sites e apps web)
 
-Scripts em `${CLAUDE_SKILL_DIR}/scripts/` (`${CLAUDE_SKILL_DIR}` = a pasta deste `SKILL.md`; se a variável não expandir, use o caminho real da pasta, ex.: `~/.claude/skills/contrato-de-estilo`). Só precisam de Node 18+; não tem passo de instalação:
+Scripts em `${CLAUDE_SKILL_DIR}/scripts/` (`${CLAUDE_SKILL_DIR}` = a pasta deste `SKILL.md`; se a variável não expandir, use o caminho real da pasta, ex.: `~/.claude/skills/banca-selo-design`). Só precisam de Node 18+; não tem passo de instalação:
 
 - `playwright-core` e `axe-core` vêm junto em `node_modules/` (13 MB).
 - Navegador: usa o Chromium do Playwright, se houver; senão o Chrome ou o Edge da máquina; sem nenhum, baixa o Chromium sozinho na primeira execução.

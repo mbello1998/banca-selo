@@ -1,4 +1,4 @@
-// Utilitarios compartilhados pelos scripts do contrato de estilo.
+// Utilitarios compartilhados pelos scripts da banca-selo · design.
 // Dependencias vem junto em ../node_modules (playwright-core + axe-core, enxutos).
 // Navegador: Chromium do Playwright -> Chrome -> Edge instalados; sem nenhum, baixa o Chromium sozinho.
 import { createRequire } from 'node:module';
@@ -54,6 +54,28 @@ export async function launch() {
   return chromium.launch();
 }
 
+// Abre a URL e esconde barras de ferramenta de servidores de dev (Astro, Vite, Next, Nuxt, Svelte),
+// que cobrem conteudo nas capturas e entram nas checagens.
+const DEV_UI = 'astro-dev-toolbar,astro-dev-overlay,vite-error-overlay,nextjs-portal,#__next-build-watcher,[data-nextjs-toast],nuxt-devtools-frame,#nuxt-devtools-container,svelte-inspector-host,#vite-plugin-checker-error-overlay';
+export async function open(page, url) {
+  await page.goto(url, { waitUntil: 'networkidle', timeout: 15000 }).catch(() => page.goto(url, { waitUntil: 'load' }));
+  await page.addStyleTag({ content: `${DEV_UI}{display:none!important}` }).catch(() => {});
+  await page.evaluate((s) => document.querySelectorAll(s).forEach((e) => e.remove()), DEV_UI).catch(() => {});
+  await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
+}
+
+// Rola a pagina inteira para disparar imagens loading="lazy" e revelacoes por scroll,
+// espera as imagens (max. 4 s cada) e volta ao topo. Usar antes de captura de pagina inteira.
+export async function carregarTudo(page) {
+  await page.evaluate(async () => {
+    const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (let y = 0; y < document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.8)) { scrollTo(0, y); await pausa(120); }
+    scrollTo(0, document.documentElement.scrollHeight); await pausa(150);
+    await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); setTimeout(r, 4000); })));
+    scrollTo(0, 0); await pausa(200);
+  }).catch(() => {});
+}
+
 export function args(argv = process.argv.slice(2)) {
   const o = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -74,7 +96,9 @@ export function targets(o) {
   if (!o.url) { console.error('Informe --url (http://localhost:PORTA ou caminho de um .html).'); process.exit(2); }
   let base = String(o.url);
   if (!/^[a-z]+:\/\//i.test(base)) base = pathToFileURL(path.resolve(base)).href;
-  const pages = list(o.pages, ['']);
+  // Git Bash (MSYS) troca "/" e "/rota" por "C:/Program Files/Git/..." antes de chegar ao Node
+  const unmsys = (p) => p.replace(/^[a-z]:[\\/](?:program files(?: \(x86\))?[\\/])?git[\\/]?/i, '/').replace(/\\/g, '/');
+  const pages = list(o.pages, ['']).map(unmsys);
   return pages.map((p) => {
     const u = p ? new URL(p.replace(/^\//, ''), base.endsWith('/') ? base : base + '/').href : base;
     return { url: u, slug: slug(p || new URL(base).pathname) };

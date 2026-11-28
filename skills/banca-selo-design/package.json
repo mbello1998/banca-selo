@@ -1,0 +1,10 @@
+{
+  "name": "banca-selo-design-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Scripts de captura e checagem do banca-selo design. node_modules vai versionado (enxuto) para rodar sem npm install.",
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.1"
+  }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Captura de telas do contrato de estilo.
+// Captura de telas da banca-selo · design.
 //
 // Capturar:
 //   node shoot.mjs --url http://localhost:4321 --pages /,/sobre --label before
@@ -12,10 +12,14 @@
 //
 // Opcoes: --out <pasta> (padrao out), --widths (padrao 360,768,1440),
 //         --wait <ms> espera extra depois do load (padrao 300), --viewport-only
+//
+// Estados (erro, vazio, menu aberto...): --click <seletor> clica antes de capturar e
+// --estado <nome> entra no nome do arquivo: out/<label>/<pagina>--<estado>-<largura>.png
+//   node shoot.mjs --url http://localhost:4321 --pages /contato --click "form button[type=submit]" --estado erro
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { launch, args, list, targets, mkdir } from './_lib.mjs';
+import { launch, open, carregarTudo, args, list, targets, mkdir } from './_lib.mjs';
 
 const o = args();
 const OUT = path.resolve(o.out && o.out !== true ? o.out : 'out');
@@ -31,10 +35,15 @@ async function shoot() {
     for (const t of targets(o)) {
       for (const w of widths) {
         const page = await browser.newPage({ viewport: { width: w, height: w <= 480 ? 800 : 900 }, deviceScaleFactor: w <= 480 ? 2 : 1, reducedMotion: 'reduce' });
-        await page.goto(t.url, { waitUntil: 'networkidle', timeout: 15000 }).catch(() => page.goto(t.url, { waitUntil: 'load' }));
-        await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
+        await open(page, t.url);
+        await carregarTudo(page);
+        if (o.click && o.click !== true) {
+          await page.click(String(o.click), { timeout: 5000 }).catch((e) => console.error(`--click falhou em ${t.url}: ${e.message.split(String.fromCharCode(10))[0]}`));
+          await page.waitForTimeout(500);
+        }
         await page.waitForTimeout(Number(o.wait) || 300);
-        const f = path.join(dir, `${t.slug}-${w}.png`);
+        const estado = o.estado && o.estado !== true ? `--${o.estado}` : '';
+        const f = path.join(dir, `${t.slug}${estado}-${w}.png`);
         await page.screenshot({ path: f, fullPage: !o['viewport-only'] });
         files.push(f);
         await page.close();
