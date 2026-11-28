@@ -126,6 +126,8 @@ cd skills/banca-selo-design    && npm test && npm run lint   # página boa sem t
 
 ## Linha do tempo
 
+> Versão visual (linha do tempo, sessões, horas e tokens usados) e changelog de cada skill: **[CHANGELOG.md](CHANGELOG.md)**.
+
 ### 27/11/2026: nasce o contrato de estilo
 - **16:44** `contrato-de-estilo`: padrão de design para qualquer interface (site, app, desktop).
 - **17:50** `check.mjs` (axe-core, alvos de toque, rolagem, texto cortado, foco, cor solta) e `shoot.mjs` (antes/depois em 360/768/1440 px); modos rápido e completo.
