@@ -1,0 +1,13 @@
+# PR automatico quando sair versao nova (ou correcao de seguranca) das dependencias.
+# Depois de aceitar um PR do npm: atualizar o node_modules vendorizado e rodar tools/verificar-vendor.mjs.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /skills/banca-selo-design
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -42,3 +42,21 @@ Sinais objetivos trazidos por `arch.mjs`:
 - **Módulos rasos / God files:** arquivos `> 800` linhas misturando transporte HTTP, regra de negócio e acesso a dados.
 - **Duplicação entre arquivos:** blocos repetidos em 3+ lugares pedem extração para um helper único.
 - **Arquivos órfãos:** código morto que ninguém importa e não é ponto de entrada/página/teste.
+
+## 5. Segredo achado: o que fazer (e como verificar)
+
+- **No arquivo atual:** confirme que não é exemplo (`PLACEHOLDER`) nem leitura de variável de ambiente. Real = **P0**: tirar do código, mover para variável de ambiente/cofre e **revogar** a credencial no provedor.
+- **Só no histórico do git** (`segredosHistorico`): apagar do arquivo não resolve; o valor continua em todo clone. Revogar a credencial é obrigatório; reescrever o histórico (`git filter-repo`) é opcional e exige combinar com quem tem clone.
+- **Em arquivo de teste:** costuma ser dado falso. Vira suspeita (`segredo-no-historico-de-teste`); confirme se o formato é de credencial ativa antes de descartar.
+- **Fora do `.gitignore`** (`.env`, `*.pem`, `token.json`...): o conteúdo não é lido; o risco é o próximo `git add .`. Adicionar ao `.gitignore` e conferir com `git check-ignore -v <arquivo>`.
+
+## 6. Detectores novos: como fazer o fp-check
+
+| Suspeita | Verdadeiro positivo quando | Falso positivo quando |
+|---|---|---|
+| `log-de-segredo` | o valor de senha/token vai para o log (`logger.info(password)`) | só o **nome** do campo aparece numa mensagem fixa |
+| `jwt-sem-verificar` | `jwt.decode(token)` é usado para decidir acesso | só lê o payload para exibir, e a verificação acontece antes, em outro ponto |
+| `aleatorio-inseguro` | `Math.random`/`random` gera token, senha, OTP, salt ou nonce | gera id visual, cor ou amostragem (use `crypto.randomUUID`/`secrets` mesmo assim, se for barato) |
+| `gha-permissoes-amplas` | o workflow publica, comenta ou usa segredos sem bloco `permissions:` | o repositório já define permissão padrão somente leitura (confira em Settings → Actions) |
+| `docker-segredo-em-env` | `ENV TOKEN=valor` fixo: fica gravado nas camadas da imagem | o valor é um nome de variável/placeholder trocado no deploy |
+| `grafoNaoCoberto` | — (não é achado) | registre em `Não coberto`: ciclos e fan-in dessa linguagem não foram medidos |

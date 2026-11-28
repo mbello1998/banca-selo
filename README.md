@@ -56,11 +56,11 @@ As três skills também estão empacotadas no repositório [antigravity-skills](
 
 ## banca-selo-design
 
-Critérios avaliados: `hierarquia`, `legibilidade-celular`, `consistência`, `espaçamento`, `estados`, `acessibilidade`, `fidelidade à marca` e `qualidade do movimento`.
+Critérios avaliados: `hierarquia`, `legibilidade-celular`, `consistência`, `espaçamento`, `estados`, `acessibilidade`, `fidelidade à marca`, `desempenho` e `qualidade do movimento`.
 
-- **`scripts/check.mjs`** faz as checagens automáticas (360 / 1440 px + reflow 320 px): axe-core (WCAG 2.2 AA), alvos < 44 px, rolagem horizontal e reflow 320 px, texto cortado ou vazando, tipografia do texto corrido, foco via Tab, contraste no modo escuro e cor solta fora dos tokens.
+- **`scripts/check.mjs`** faz as checagens automáticas (360 / 1440 px + reflow 320 px): axe-core (WCAG 2.2 AA), alvos < 44 px, rolagem horizontal e reflow 320 px, texto cortado ou vazando, tipografia do texto corrido, foco via Tab, contraste no modo escuro, cor solta fora dos tokens e **desempenho no celular** (CPU 4x, 4G lenta: LCP, CLS, TBT, FCP, TTFB pelos limites do web.dev, mais CSS/JS bloqueando a pintura, imagem sem dimensão ou pesada, texto sem compressão e estático sem cache).
 - **`scripts/shoot.mjs`** captura 360/768/1440 px, estados (`--click` / `--estado`), modo escuro e miniatura borrada (`out/<label>/squint/`). O `--compare` monta lado a lado na mesma escala com `*.diff.png` e `diff.json`.
-- **`playwright-core` e `axe-core`** vêm inclusos em `node_modules/` (13 MB).
+- **`playwright-core` e `axe-core`** vêm inclusos em `node_modules/` (13 MB), travados pelo `package-lock.json` (sha512). O CI confere arquivo a arquivo que o vendorizado é igual ao tarball oficial do npm.
 
 ```bash
 node ~/.claude/skills/banca-selo-design/scripts/check.mjs --url http://localhost:4321 --pages /,/contato --src src
@@ -75,10 +75,10 @@ Critérios avaliados: `correção`, `contrato`, `tratamento de erros`, `seguran�
 
 Os critérios `desempenho`, `conectividade-recursos` e `console` são **medidos**, não estimados. Zero dependências externas (Node 18+).
 
-- **`scripts/check.mjs`** detecta Node, Python, Go e Rust, roda testes/tipos/lint/audit em paralelo (com cache por impressão digital), varre só o diff (`segredos`, `debug`, `conflitos`, suspeitas OWASP) e consolida `--probe`, `--bench` e `--mutacao`.
-- **`scripts/probe.mjs`** compara rotas antes/depois e detecta `casing-misto` e `erro-com-status-200`.
+- **`scripts/check.mjs`** detecta Node, Python, Go, Rust, Java/Kotlin, .NET, PHP, Ruby, Swift e C/C++ (inclusive subprojetos de monorepo tocados pelo diff), roda testes/tipos/lint/audit em paralelo (com cache por impressão digital), varre só o diff (`segredos` também em `.json`/`.md`/`.yaml`, `debug`, `conflitos`, suspeitas OWASP) e consolida `--probe`, `--bench` e `--mutacao`. `--sem-executar` para repositório de terceiros.
+- **`scripts/probe.mjs`** compara rotas antes/depois (`casing-misto`, `erro-com-status-200`) e roda sondas do **OWASP API Top 10**: rota que responde sem autenticação (`--header`), BOLA/IDOR com o token de outro usuário (`--header-b`), stack trace na resposta, cabeçalho que revela tecnologia e rota inexistente sem 404.
 - **`scripts/bench.mjs`** mede p95/p99, vazão, keep-alive, compressão, CPU/memória/threads/handles e ruído/traces/segredos no log (`--log`).
-- **`scripts/mutate.mjs`** aplica mutação no diff e mede quantas regressões os testes pegam (`< 50%` trava `correção` em ≤ 6).
+- **`scripts/mutate.mjs`** aplica mutação no diff e mede quantas regressões os testes pegam (`< 50%` trava `correção` em ≤ 6). O diário de recuperação nunca sobrescreve edição feita depois de uma queda.
 
 ```bash
 node ~/.claude/skills/banca-selo-backend/scripts/check.mjs
@@ -94,14 +94,14 @@ node ~/.claude/skills/banca-selo-backend/scripts/check.mjs --probe out/probe/com
   <img src="assets/auditoria-arquitetura.png" alt="Visão geral da banca-selo-auditoria: Segurança, Arquitetura e Supply Chain" width="100%">
 </p>
 
-Auditoria universal para qualquer repositório, stack ou linguagem (Node/TS, Python, Go, Rust, Java, C#, PHP, Ruby, Swift, Docker, GitHub Actions, Terraform, monorepos). Zero dependências externas (Node 18+).
+Auditoria universal para qualquer repositório, stack ou linguagem (Node/TS, Python, Go, Rust, Java/Kotlin, .NET, PHP, Ruby, Swift, C/C++, Docker, GitHub Actions, Terraform, monorepos). Zero dependências externas (Node 18+). Em repositório de terceiros, use `--sem-executar`: sem ele, os testes do próprio projeto rodam.
 
 Critérios avaliados (8): `seguranca`, `supply-chain`, `arquitetura`, `confiabilidade`, `manutencao`, `observabilidade`, `higiene-repo` e `cobertura-verificacao`.
 
 - **Escala adaptativa (`SMALL < 20` / `MEDIUM 20–200` / `LARGE 200+`):** ajusta a profundidade ao tamanho do repo e diferencia **modo diagnóstico** (somente leitura) de **modo correção** (loop até 8+).
-- **`scripts/audit.mjs`** detecta stacks e executa verificadores nativos em paralelo, checa segredos e arquivos sensíveis fora do `.gitignore`, sharp edges (`timeout=0`, TLS off, cripto fraca, `catch` vazio), Dockerfiles (`root`, `:latest`, `curl | sh`), GitHub Actions (`pull_request_target`, script injection, `@main`), configs de agentes/MCP e links quebrados na documentação. Aceita `--diff <ref>` para auditar apenas PRs/mudanças.
-- **`scripts/arch.mjs`** constrói o grafo de imports, detecta **ciclos**, calcula **fan-in / fan-out**, **arquivos órfãos**, **duplicação** (blocos de 5 linhas), **deriva de casing** (`camelCase` vs `snake_case`) e **hotspots** no git (`churn × tamanho × fixes`), exportando `out/audit-arch.json` e `out/audit-arch.mmd` (Mermaid).
-- **`scripts/deps.mjs`** audita manifestos e lockfiles (`package-lock`, `pnpm-lock`, `yarn.lock`, `uv.lock`, `poetry.lock`, `go.sum`, `Cargo.lock`), versões soltas (`*`, `latest`, `http://`) e scripts de instalação (`preinstall`/`install`/`postinstall`).
+- **`scripts/audit.mjs`** detecta stacks e executa verificadores nativos em paralelo, checa segredos e arquivos sensíveis fora do `.gitignore`, sharp edges (`timeout=0`, TLS off, cripto fraca, `catch` vazio), Dockerfiles (`root`, `:latest`, `curl | sh`), GitHub Actions (`pull_request_target`, script injection, `@main`), configs de agentes/MCP, links quebrados em qualquer `.md`, segredos também em `.json`/`.md`/`.yaml` e nas **últimas 200 versões do git** (segredo apagado continua no histórico). Aceita `--diff <ref>` para auditar apenas PRs/mudanças.
+- **`scripts/arch.mjs`** constrói o grafo de imports (JS/TS, Python, Go, Rust, Java/Kotlin, PHP com PSR-4, Ruby; linguagem sem resolvedor vira `nao-verificado`, nunca "zero ciclos"), detecta **ciclos**, calcula **fan-in / fan-out**, **arquivos órfãos**, **duplicação** (blocos de 5 linhas), **deriva de casing** (`camelCase` vs `snake_case`) e **hotspots** no git (`churn × tamanho × fixes`), exportando `out/audit-arch.json` e `out/audit-arch.mmd` (Mermaid).
+- **`scripts/deps.mjs`** audita manifestos e lockfiles na raiz e em subprojetos (`package-lock`, `pnpm-lock`, `yarn.lock`, `uv.lock`, `poetry.lock`, `go.sum`, `Cargo.lock`, `composer.lock`, `Gemfile.lock`, `Package.resolved`; Maven/Gradle sem lock = `nao-verificado`), versões soltas (`*`, `latest`, `+`, git sem commit, `http://`) e scripts de instalação (npm e composer).
 - **Filtro anti-falso-positivo (`references/checklist.md`):** toda suspeita passa por verificação `source → sink` antes de virar achado (`VERDADEIRO POSITIVO`, `PRECISA VERIFICAR` ou `FALSO POSITIVO` descartado).
 
 ```bash
@@ -109,6 +109,78 @@ node ~/.claude/skills/banca-selo-auditoria/scripts/arch.mjs
 node ~/.claude/skills/banca-selo-auditoria/scripts/deps.mjs
 node ~/.claude/skills/banca-selo-auditoria/scripts/audit.mjs --arch out/audit-arch.json --deps out/audit-deps.json
 ```
+
+## Desenvolvimento
+
+Cada skill se testa sozinha, sem dependências além do Node (a design abre um Chromium/Chrome/Edge de verdade):
+
+```bash
+cd skills/banca-selo-auditoria && npm test && npm run lint   # 22 testes: cada detector com caso que pega e caso que não
+cd skills/banca-selo-backend   && npm test && npm run lint   # servidor HTTP real: contrato, OWASP API, bench, mutação
+cd skills/banca-selo-design    && npm test && npm run lint   # página boa sem teto, página ruim com teto, Web Vitals, shoot/compare
+```
+
+- **Código compartilhado:** o `BLOCO COMUM` de `scripts/_lib.mjs` (auditoria e backend) e `tests/lint.mjs`/`tests/_helpers.mjs` (as 3) têm uma origem só, a `banca-selo-auditoria`. Edite lá e rode `node tools/sync-comum.mjs`; `--check` falha se algo divergir.
+- **Dependências vendorizadas da design:** `node tools/verificar-vendor.mjs` baixa os tarballs do npm, confere o sha512 do lockfile e compara arquivo a arquivo com `node_modules/`.
+- **CI** (`.github/workflows/ci.yml`): Linux e Windows, Node 20/22/24, as mesmas checagens acima, `verificar-vendor`, `npm audit` e a própria `banca-selo-auditoria` auditando este repositório. Roda em todo push, PR e toda segunda (vulnerabilidade nova sem precisar de commit). Dependabot abre PR para o npm da design e para as Actions (fixadas por SHA).
+
+## Linha do tempo
+
+### 27/11/2026: nasce o contrato de estilo
+- **16:44** `contrato-de-estilo`: padrão de design para qualquer interface (site, app, desktop).
+- **17:50** `check.mjs` (axe-core, alvos de toque, rolagem, texto cortado, foco, cor solta) e `shoot.mjs` (antes/depois em 360/768/1440 px); modos rápido e completo.
+- **17:58** Rubrica 4/6/8/10, avaliador separado que só vê as imagens, limite de 4 rodadas e `playwright-core` + `axe-core` vendorizados.
+
+### 28/11/2026, madrugada: três pilares
+- **00:56** Renomeado para **banca-selo**. Nasce a **banca-selo-backend**: checagens em paralelo com cache por impressão digital, `probe.mjs` (contrato antes/depois), `bench.mjs` (desempenho, conectividade/recursos, console medidos) e avaliador P0–P3.
+- **02:18** Design ganha reflow 320 px, tipografia, modo escuro e diff visual; backend ganha `mutate.mjs` (teste de mutação com diário de recuperação).
+- **02:36** Nasce a **banca-selo-auditoria**: auditoria universal (segredos, sharp edges, supply chain, grafo de arquitetura, hotspots do git) com verificação anti-falso-positivo (`fp-check`).
+
+### 28/11/2026, dia: a banca audita a si mesma
+A própria `banca-selo-auditoria` foi rodada nas 3 skills, e cada achado foi corrigido com teste. Depois, um **avaliador independente** (que não escreveu o código) deu a nota.
+
+**Rodada 1, diagnóstico** (10 achados). Os mais graves:
+- projeto Java/PHP/Ruby levava teto falso de "sem teste";
+- segredo em `.json`/`.md`/`.env` passava sem ser visto;
+- regra de SQL acusava `hash.update(...)`;
+- o diário da mutação podia apagar edição;
+- a auditoria era uma cópia do backend que já tinha divergido.
+
+**Rodada 2, correção**
+- **Stacks:** 10 stacks e monorepo (Node, Python, Go, Rust, Java/Kotlin, .NET, PHP, Ruby, Swift, C/C++); ferramenta ausente vira `nao-verificado`, nunca "sem teste".
+- **Segredos:** também em `.json`, `.md`, `.yaml` e `.env`, e nas últimas 200 versões do git; mais provedores (GitLab, HuggingFace, webhooks Slack/Discord, Telegram, Twilio, Azure, PyPI).
+- **Detectores novos:** segredo no log, JWT sem verificar, `Math.random` para token, Actions sem `permissions`, segredo em `ENV` do Docker. SQL só com forma real de SQL.
+- **Backend, sondas OWASP API Top 10** (ideia do `usestrix/strix@api-security-testing`): rota que responde sem autenticação, BOLA/IDOR com o token de outro usuário (`--header-b`), stack trace na resposta, cabeçalho que revela tecnologia, rota inexistente sem 404.
+- **Design, Core Web Vitals no celular** (ideia do `cloudflare/skills@web-perf`): LCP/CLS/TBT/FCP/TTFB com CPU 4x mais lenta e 4G lenta, mais compressão, cache, imagem pesada ou sem dimensão e CSS/JS bloqueando a pintura.
+- **Supply chain:** `package-lock.json` da design, `tools/verificar-vendor.mjs` (115 arquivos idênticos ao tarball oficial do npm), CI Linux + Windows e Dependabot com Actions fixadas por SHA.
+- **Testes:** 34 testes + lint próprio.
+- **Bugs reais que os testes acharam:**
+  - `git check-ignore` com `\` no Windows (arquivo ignorado parecia exposto);
+  - `NODE_TEST_CONTEXT` herdado fazia teste quebrado do projeto parecer passar.
+
+**Avaliador independente, nota 4 a 9** (nenhuma 10). O pior:
+- **P0:** com `--sem-executar`, um `json.py` plantado no projeto auditado ainda executava;
+- **P1:** segredos ignorados em `bin/`, `env/` e `build/`;
+- **P1:** backend sem manifesto saía limpo.
+
+**Rodada 3, correção dos achados do avaliador**
+- **Segurança:**
+  - sonda do Python isolada (`-I`, fora do projeto) e ferramentas que buildam o projeto puladas com `--sem-executar` (P0 provado antes e depois);
+  - `core.fsmonitor` desligado (o `.git/config` de terceiros não executa nada);
+  - busca de segredo em `bin/`, `env/`, `build/`, `out/` e `target/`;
+  - `banca:ok` nunca esconde segredo;
+  - Playwright só da pasta da skill;
+  - diário da mutação nunca escreve fora do projeto.
+- **Confiabilidade:**
+  - código sem manifesto e sem teste nunca sai limpo;
+  - auth/BOLA só viram teto em rota marcada com `--protegidas`;
+  - probe sem resposta = contrato não verificado;
+  - LCP nulo = "não medido";
+  - falha de execução sai com código 2;
+  - `.tf` escapado e `--out` do arch corrigido;
+  - mutantes de Rust ignoram genéricos.
+- **Arquitetura:** código compartilhado dividido em `scripts/comum/` (processo, git, arquivos, segredos, plano, detectores), uma definição só de arquivo de teste, formatação com Prettier e nenhuma linha acima de 220 caracteres.
+- **Testes:** **51 testes** (auditoria 29, backend 14, design 8). Cada correção tem um teste que falharia sem ela.
 
 ## Deixar como padrão de entrega
 

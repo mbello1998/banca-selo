@@ -52,6 +52,24 @@ Acuse nesses casos: `|safe`, `mark_safe(entrada)`, `autoescape off`, `dangerousl
 - Requisição para URL vinda do usuário (SSRF).
 - Segredo no código.
 
+## OWASP API Security Top 10 (2023): o que o `probe.mjs` mede e o que fica com você
+
+APIs falham por **autorização**, mais que por injeção. As sondas do probe provam o comportamento da API rodando; o resto é leitura do código.
+
+| Risco | Medido pelo probe | Como provar / o que ler no código |
+|---|---|---|
+| **API1 BOLA/IDOR** (objeto de outro usuário) | com `--header-b` (token de **outro** usuário), rota com id no caminho que devolve **o mesmo corpo** = `outra-identidade-le-o-mesmo-objeto` (teto em segurança) | o handler compara o dono do objeto com o usuário da sessão? Prova real: token do usuário B lendo o pedido do usuário A |
+| **API2 autenticação quebrada** | com `--header`, rota que responde 2xx **com o mesmo formato sem o cabeçalho** = `responde-sem-autenticacao` (teto) | middleware de auth cobre todas as rotas? token expirado/forjado é recusado? |
+| **API3 propriedade do objeto** (dado demais / mass assignment) | — | resposta devolve campo interno (hash de senha, `role`, `is_admin`)? `PATCH` aceita `role` vindo do corpo? |
+| **API4 consumo sem limite** | `bench.mjs` registra em `observacoes` rota que aguentou carga sem nenhum 429 | limite por IP/token, tamanho máximo de corpo e de página, timeout |
+| **API5 função de admin** | — | rota `/admin/*` checa papel, não só login? |
+| **API7 SSRF** | — | `fetch(url_do_usuario)`: allowlist de host, bloquear IP interno/metadados (169.254.169.254) |
+| **API8 configuração** | `stack-trace-na-resposta` (teto em segurança e tratamento de erros), `cabecalho-revela-tecnologia` (`X-Powered-By`, versão no `Server`), `sem-x-content-type-options`, `rota-inexistente-nao-da-404` | CORS `*` com credenciais, modo debug ligado, mensagem de erro com detalhe interno |
+| **API9 inventário** | — | rota antiga/de teste ainda no ar (`/v1`, `/debug`, `/test`) |
+| **API10 consumo de API de terceiros** | — | resposta de terceiro validada e com timeout? |
+
+Sem `--header`, autenticação **não foi testada**; sem `--header-b`, BOLA **não foi testado**. Isso vai para `Não coberto`, nunca como "passou".
+
 ## Gravidade
 
 | Gravidade | Impacto | Exemplos |

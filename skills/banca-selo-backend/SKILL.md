@@ -1,6 +1,6 @@
 ---
 name: banca-selo-backend
-description: Banca-selo de backend (antigo contrato-de-backend) — banca avaliadora que só dá o selo de entrega quando todas as notas chegam a 8+, para código de backend — API, serviço, worker, script, CLI, migração — sem quebrar o que funciona. Checagens automáticas em paralelo (testes, tipos, lint, audit de dependências, segredos, credenciais e sobras de debug no diff) limitam as notas; bench mede e pontua desempenho (latência, carga, vazão) e conectividade/recursos (erros, keep-alive, compressão, CPU, memória, handles) e a saída no console (ruído, stack trace, segredo no log, data/hora e nível) do servidor rodando; antes/depois das rotas acusa quebra de contrato; rubrica com âncoras 4/6/8/10; avaliador separado (gravidade P0–P3, pedido x entregue) que só vê o diff e os relatórios; modo rápido para ajustes e completo (máx. 4 rodadas) para features novas. Sem dependências, só Node 18+. Use ao terminar trabalho de backend (endpoint, regra de negócio, banco, integração, job, script) antes de declarar pronto, ou quando o usuário pedir "revisa o backend", "deixa isso robusto", "aplica a banca-selo no backend", "passa na banca", "aplica o contrato de backend" ou invocar /banca-selo-backend.
+description: Use ao terminar trabalho de backend (endpoint, API, serviço, worker, fila, regra de negócio, banco, migração, integração, job, script, CLI) antes de declarar pronto, ou quando o usuário pedir "revisa o backend", "deixa isso robusto", "testa a API", "a API está lenta", "tem falha de segurança na API?", "aplica a banca-selo no backend", "passa na banca", "aplica o contrato de backend" ou invocar /banca-selo-backend. Tarefa que mexe em backend e interface: esta no backend e banca-selo-design nas telas; repositório inteiro: banca-selo-auditoria.
 ---
 
 # Banca-selo · backend
@@ -67,15 +67,17 @@ node "${CLAUDE_SKILL_DIR}/scripts/check.mjs" --base main  # diff contra outro re
 node "${CLAUDE_SKILL_DIR}/scripts/check.mjs" --src src --full   # sem git ou projeto inteiro
 ```
 
-- Detecta a stack (Node, Python, Go, Rust) e roda **só o que o projeto já tem**: testes, tipos, lint, audit. Não instala nada. As etapas rodam em paralelo (`--jobs 3`; Go/Rust uma por vez); o audit fica em cache por 24 h pela hash do lockfile, e testes/tipos/lint ficam em cache pela impressão digital do código: rodar o check de novo sem mudar nenhum arquivo leva menos de 1 s (`--no-cache` refaz tudo).
+- Detecta a stack (Node, Python, Go, Rust, Java/Kotlin, .NET, PHP, Ruby, Swift, C/C++) e roda **só o que o projeto já tem**: testes, tipos, lint, audit. Não instala nada. Em monorepo, roda na raiz e em cada subprojeto que o diff tocou. Repositório de terceiros: `--sem-executar` (não roda o código do projeto; correção fica `nao-verificado`, com teto). As etapas rodam em paralelo (`--jobs 3`; Go/Rust uma por vez); o audit fica em cache por 24 h pela hash do lockfile, e testes/tipos/lint ficam em cache pela impressão digital do código: rodar o check de novo sem mudar nenhum arquivo leva menos de 1 s (`--no-cache` refaz tudo).
   - Node: scripts `test`, `typecheck`/`tsc --noEmit`, `lint` do `package.json`; `npm audit`.
   - Python: `pytest` (respeita `pytest.ini`/`testpaths`; sem config, roda só `tests/` e avisa dos `test_*.py` soltos na raiz, que costumam ser E2E), `mypy`/`pyright`, `ruff`/`flake8` (se configurados); `pip-audit` se instalado.
   - Go: `go test`, `go vet`, `golangci-lint`, `govulncheck`. Rust: `cargo test`, `check`, `clippy`, `audit`.
+  - JVM: `mvn`/`mvnw`/`gradle`/`gradlew test`. .NET: `dotnet test` + pacotes vulneráveis. PHP: `composer test`/phpunit, phpstan, `composer audit`. Ruby: rspec/`rake test`, rubocop, bundle-audit. Swift: `swift test`. C/C++: `ctest`.
+  - Stack reconhecida sem a ferramenta instalada sai `nao-verificado` com o motivo, nunca "sem teste".
 - Cada etapa sai como `passou`, `falhou`, `nao-configurado` ou `nao-verificado` (ex.: audit offline). **"Não configurado" nunca conta como passou.**
 - Varre só as linhas adicionadas no diff, ignorando mudança só de indentação (dívida antiga não trava a tarefa nova). `--base main` compara com o merge-base, como `git diff main...HEAD`; ref inexistente para com erro.
-  - **Tetos:** segredo no código (o valor nunca é impresso), `.env` ou arquivo de credencial (`client_secret*.json`, `token.json`, `*.pem`, `cookies.txt`, `id_rsa`...) fora do `.gitignore`, sobra de debug (`console.log`, `print(`, `debugger`, `pdb`, `dbg!`...), marcador de conflito de merge.
+  - **Tetos:** segredo no código, em `.json`, `.md`, `.yaml` ou `.env.example` do diff (o valor nunca é impresso; segurança ≤ 4), `.env` ou arquivo de credencial (`client_secret*.json`, `token.json`, `*.pem`, `cookies.txt`, `id_rsa`...) fora do `.gitignore`, sobra de debug (`console.log`, `print(`, `debugger`, `pdb`, `dbg!`...), marcador de conflito de merge.
   - Em arquivo de CLI/script (`argparse`, `click`, `sys.argv`, shebang, pasta `bin/`/`scripts/`, ou `if __name__ == "__main__"` sem subir servidor), `print`/`console.log` é o produto: vira suspeita, não teto.
-  - **Suspeitas** (não limitam nota, vão pro avaliador): SQL montado com string, `catch`/`except` vazio, HTTP sem timeout (`requests`, `httpx`, `urlopen`, `http.Get`), subprocesso sem timeout, conexão aberta por chamada (sem pool), sleep bloqueante, TODO novo, CORS `*`, TLS desligado, `eval`/`exec`/`shell=True`.
+  - **Suspeitas** (não limitam nota, vão pro avaliador): SQL montado com string, `catch`/`except` vazio, HTTP sem timeout (`requests`, `httpx`, `urlopen`, `http.Get`), subprocesso sem timeout, conexão aberta por chamada (sem pool), sleep bloqueante, TODO novo, CORS `*`, TLS desligado, `eval`/`exec`/`shell=True`, segredo no log, JWT decodificado sem verificar, `Math.random`/`random` gerando token. SQL só acusa com forma real de SQL (`SELECT…FROM`, `UPDATE x SET`...), então `hash.update(f"...")` não é falso positivo.
   - Falso positivo: comentário `banca:ok` na linha (o antigo `contrato:ok` ainda vale). Use pouco e só com motivo.
 - Saída: resumo no console, `out/check-backend.json` e código de saída 1 se algum critério ficou limitado.
 - Testes lentos: `--timeout 600` (segundos por comando; no estouro a árvore de processos é morta). Pular etapa: `--skip audit,lint`.
@@ -95,7 +97,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/probe.mjs" --compare out/probe/before.json out
 - Mede por rota: status, content-type, **formato** da resposta (chaves e tipos, nunca valores) e latência p50/p95 em `--n` requisições (padrão 20).
 - `--compare` acusa **quebra**: status mudou de família ou virou 5xx, campo removido, tipo mudou, resposta deixou de ser JSON, mais erros. Campo novo, erro corrigido (5xx → 2xx) e latência são só informação: regressão de desempenho quem acusa é o `bench.mjs --compare`, que mede o ruído.
 - Rotas com corpo ou cabeçalho: `--routes-file rotas.json` com `[{ "method": "POST", "path": "/x", "body": {...} }]`. Autenticação: `--header "Authorization: Bearer ..."` (não vai pro JSON).
-- **Segurança:** só GET/HEAD/OPTIONS por padrão. POST/PUT/PATCH/DELETE pedem `--allow-write` e devem rodar contra banco de teste. URL fora de localhost pede `--allow-remote`. Nunca rodar contra produção.
+- **Sondas de segurança (OWASP API Top 10), 1 requisição extra por rota GET:** com `--header`, chama a rota também **sem** autenticação (2xx com o mesmo formato = `responde-sem-autenticacao`, teto em segurança); com `--header-b "Authorization: Bearer <token de OUTRO usuário>"`, chama rota com id no caminho com a outra identidade (mesmo corpo = BOLA/IDOR, teto); acusa stack trace na resposta (teto em segurança e tratamento de erros), `X-Powered-By`/versão no `Server`, falta de `nosniff` e rota inexistente que não dá 404. Sem `--header`/`--header-b`, autenticação/BOLA vão para "não coberto". `--sem-seguranca` desliga. Detalhes em `references/seguranca.md`.
+- **Travas:** só GET/HEAD/OPTIONS por padrão. POST/PUT/PATCH/DELETE pedem `--allow-write` e devem rodar contra banco de teste. URL fora de localhost pede `--allow-remote`. Nunca rodar contra produção.
 ### Nota medida de desempenho, conectividade e recursos
 
 ```bash
@@ -108,6 +111,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/bench.mjs" --compare out/bench/before.json out
 - Por rota, em cada nível de concorrência (`--c 1,10`), até `--max-req 600` requisições ou `--duration 4` s, o que vier primeiro (rota rápida mede em fração de segundo): p50/p95/p99, vazão, erros, timeouts, 5xx/429, reuso de conexão (keep-alive), versão HTTP, compressão, cabeçalhos de cache.
 - Saída no console: suba o servidor com stdout/stderr num arquivo (`python server.py > out/server.log 2>&1`) e passe `--log out/server.log`. O bench lê só o que entrou durante a carga e pontua linhas por requisição, stack traces, segredos no log (valor omitido), repetição, data/hora e nível, linhas gigantes.
 - Do processo do servidor (achado pela porta; ou `--pid`): CPU média, memória (início, pico, depois do repouso), threads e handles. Crescimento que não volta = suspeita de vazamento.
+- Rota que aguentou a carga sem nenhum 429 aparece em `observacoes` (OWASP API4: sem limite de taxa); é informação, não nota.
 - Gera `notas.desempenho`, `notas.conectividade-recursos` e `notas.console` (1–10, com motivos) pelas faixas da rubrica. Orçamentos: `--budget-p95 200` ms, `--budget-mem 512` MB; ajuste ao que o produto promete.
 - Ruído: o nível 1 roda em 3 rodadas (`--rounds`); o `--compare` só acusa regressão quando o p95 piora mais que `--limiar` (25%), mais de 5 ms **e** mais que 2× o ruído. Mudança de desempenho dentro do ruído é neutra: **neutro = reverter**, não manter complexidade que não pagou nada.
 - Mesmas travas do probe (só GET e só localhost sem `--allow-write`/`--allow-remote`). **Não** rodar contra rota que chama API externa (YouTube, pagamento, IA): a carga vai pra lá e gera rate limit. Use rota que só lê dados locais.
@@ -122,7 +126,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/mutate.mjs" --max 15   # mais mutantes, mais t
 
 - Cada mutante troca **um** operador numa linha alterada: `==`/`!=`, `<`/`>=`, `and`/`or`, `&&`/`||`, `True`/`False`, `+ 1`/`- 1`. Depois roda os testes. **Morto** quer dizer que os testes pegaram. **Vivo** quer dizer que os testes passaram com o código errado: aquela lógica não está coberta.
 - Placar < 50% (com 3+ mutantes) limita **correção** a 6. Mutante vivo vira um teste novo na rodada seguinte.
-- Ele mexe nos arquivos do projeto, mas com segurança: o original fica em memória e num diário (`out/.mutacao-em-andamento.json`). A restauração é byte a byte depois de cada mutante, no Ctrl+C e no início da próxima execução, se o processo cair. Nunca rode dois ao mesmo tempo.
+- Ele mexe nos arquivos do projeto, mas com segurança: o original fica em memória e num diário (`out/.mutacao-em-andamento.json`). A restauração é byte a byte depois de cada mutante, no Ctrl+C e no início da próxima execução, se o processo cair. Na recuperação, só restaura se o arquivo ainda está exatamente como o mutante deixou; se alguém editou depois da queda, nada é sobrescrito e o original vai para `<arquivo>.mutacao-original`. Nunca rode dois ao mesmo tempo. `--cmd` aceita aspas (`--cmd "pytest -k 'nome com espaco'"`).
 - Custo: N × o tempo dos testes. Mantenha `--max` baixo em suíte lenta, ou passe `--cmd` com um subconjunto rápido.
 
 ### Segurança
@@ -193,6 +197,9 @@ Ordem padrão: A → B → C → D.
    | Nota medida do `bench.mjs` | desempenho, conectividade-recursos e console ficam limitados à nota medida (pode ser < 6) |
    | Mutação < 50% no código alterado (`mutate.mjs`, 3+ mutantes) | correção |
    | Status 200 com `error` no corpo (`probe.mjs --compare`) | contrato |
+   | Rota responde sem autenticação ou outra identidade lê o mesmo objeto (`probe.mjs`) | segurança |
+   | Stack trace na resposta (`probe.mjs`) | segurança, tratamento de erros |
+   | Segredo no diff | segurança ≤ 4 |
 
 2. LER `out/probe/compare.json`, `out/bench/compare.json` e `out/check-backend.json`.
 3. Dar nota de 1 a 10 usando as âncoras de `references/rubrica.md` (4, 6, 8, 10 por critério), respeitando os tetos do passo 1.
@@ -222,4 +229,5 @@ Ordem padrão: A → B → C → D.
 - Manter o CLAUDE.md do projeto atualizado a cada decisão de backend (stack, como rodar testes, formato de erro, convenção de rotas, variáveis de ambiente), sem precisar pedir.
 - `out/` não é versionado (adicionar ao `.gitignore`).
 - Mudanças grandes vão em etapas pequenas e verificáveis, cada uma com teste passando. Nunca reescrever tudo de uma vez.
+- `npm test` e `npm run lint` nesta pasta testam a própria skill (servidor HTTP real, mutação e diário).
 - Nunca rodar `probe.mjs` com `--allow-write` nem migração contra banco de produção. Na dúvida sobre qual banco a variável de ambiente aponta, perguntar.

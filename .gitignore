@@ -1,2 +1,5 @@
 out/
 package-lock.json
+
+# lockfile da design: versoes e hashes do node_modules vendorizado (verificado no CI)
+!skills/banca-selo-design/package-lock.json

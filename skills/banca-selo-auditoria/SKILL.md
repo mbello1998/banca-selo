@@ -1,11 +1,13 @@
 ---
 name: banca-selo-auditoria
-description: Banca-selo de auditoria universal (irmã da banca-selo-design e banca-selo-backend) — audita qualquer repositório ou linguagem (Node/TS, Python, Go, Rust, Java, C#, PHP, Ruby, Swift, Docker/CI/IaC, monorepos) combinando checagens automáticas (segredos, sharp edges, supply chain, arquitetura/ciclos/duplicação, higiene de repo e infra), verificação anti-falso-positivo (source-to-sink) e rubrica 4/6/8/10 com avaliador independente; só dá o selo de entrega quando todas as notas chegam a 8+. Zero dependências, só Node 18+. Use quando o usuário pedir "audita o projeto", "auditoria completa", "auditoria de código", "auditoria de segurança", "revisa a arquitetura", "health check do repo", "passa na banca de auditoria" ou invocar /banca-selo-auditoria.
+description: Use quando o usuário pedir para auditar um repositório ou base de código de qualquer linguagem ("audita o projeto", "auditoria completa", "auditoria de código", "auditoria de segurança", "revisa a arquitetura", "health check do repo", "acha os problemas", "passa na banca de auditoria", "audita e corrige") ou invocar /banca-selo-auditoria; também antes de entregar uma release, ao receber um repositório de terceiros para avaliar, ou quando suspeitar de segredo vazado, dependência insegura ou acoplamento ruim. Irmã de banca-selo-design (telas) e banca-selo-backend (APIs em execução).
 ---
 
 # Banca-selo · auditoria
 
 Irmã universal de `banca-selo-design` e `banca-selo-backend`, feita para auditar **qualquer base de código** (web, backend, mobile, CLI, biblioteca, infra/CI, monorepo, multi-linguagem) de ponta a ponta.
+
+> **Repositório de terceiros ou que você não confia?** Rode com `--sem-executar`. Sem ele, `audit.mjs` roda os testes, tipos e lint **do próprio projeto** (`npm test` executa o que o `package.json` mandar). O que não rodou sai como `nao-verificado`, nunca como limpo.
 
 O objetivo é separar **fato medido** de opinião, eliminar falsos positivos antes de acusar e só dar o selo quando todos os critérios chegam a **8+** (ou entregar o diagnóstico completo com o que trava cada nota).
 
@@ -64,9 +66,24 @@ node "${CLAUDE_SKILL_DIR}/scripts/audit.mjs" --diff main      # só o que mudou 
 node "${CLAUDE_SKILL_DIR}/scripts/audit.mjs" --src packages   # pasta(s) específica(s)
 ```
 
-- Detecta automaticamente todas as stacks no repositório (Node/TS, Python, Go, Rust, Java/Kotlin, C#/.NET, PHP, Ruby, Swift, C/C++, Docker, Terraform, GitHub Actions) e roda em paralelo o que já estiver configurado (testes, tipos, lint, audit — nunca instala nada; cache por impressão digital e lockfile).
-- Varre **segredos**, arquivos sensíveis (`.env`, `*.pem`, `id_rsa`, `token.json`, `credentials*.json`, `settings.local.json`) fora do `.gitignore`, marcadores de conflito de merge e sobras de debug.
-- Detecta **suspeitas universais** sem limitar nota antes da verificação: injeção SQL/comando, desserialização insegura, XSS cru, path traversal, **sharp edges** (TLS desligado, `timeout=0`, CORS `*`, `catch` vazio, cripto fraca, flags perigosas de config), riscos em **Docker / GitHub Actions** (root, `:latest`, `pull_request_target`, script injection) e **higiene de documentação/agentes** (links quebrados em Markdown, allowlist `*`, arquivos gigantes).
+- Roda o que o projeto já tem configurado, na raiz **e em cada subprojeto** (monorepo, até 3 níveis; workspace npm/Cargo/Gradle/Maven/.sln na raiz cobre os filhos). Nunca instala nada; cache de 24 h por impressão digital do código e por lockfile.
+
+  | Stack | testes | tipos | lint | audit |
+  |---|---|---|---|---|
+  | Node/TS | script `test` | `typecheck` / `tsc --noEmit` | script `lint` | `npm audit` |
+  | Python | pytest | mypy / pyright | ruff / flake8 | pip-audit |
+  | Go | `go test` | `go vet` | golangci-lint | govulncheck |
+  | Rust | `cargo test` | `cargo check` | clippy | cargo-audit |
+  | Java/Kotlin | `mvn`/`mvnw`/`gradle`/`gradlew` test | (no build) | — | — |
+  | .NET | `dotnet test` | — | — | `dotnet list package --vulnerable` |
+  | PHP | `composer test` / phpunit | phpstan | — | `composer audit` |
+  | Ruby | rspec / `rake test` | — | rubocop | bundle-audit |
+  | Swift / C++ | `swift test` / `ctest` | — | — | — |
+
+  Stack reconhecida sem a ferramenta instalada sai como `nao-verificado` com o motivo (ex.: `mvn/mvnw nao encontrado`), nunca como "sem teste".
+- **Segredos** (só padrões de alta precisão; o valor nunca é impresso): código, `.json`, `.md`, `.yaml`, `.env.example`, `.tfvars`... e as **últimas 200 versões do git** (`--historico N`). Segredo apagado do arquivo continua no histórico e precisa ser **revogado**. Arquivo ignorado pelo git e pasta vendorizada (`node_modules`, `vendor`, `dist`) ficam de fora.
+- **Arquivos sensíveis** fora do `.gitignore` (`.env`, `*.env`, `*.pem`, `id_rsa`, `token.json`, `credentials*.json`, `settings.local.json`, `terraform.tfstate`), marcadores de conflito de merge e sobras de debug.
+- **Suspeitas** (não limitam nota antes do `fp-check`): SQL montado (só com forma real de SQL: `SELECT…FROM`, `INSERT INTO`, `UPDATE x SET`, `DELETE FROM`), comando montado, desserialização insegura, XSS cru, path traversal, segredo no log, JWT sem verificar, `Math.random`/`random` para token, **sharp edges** (TLS desligado, `timeout=0`, CORS `*`, `catch` vazio, cripto fraca, `@ts-ignore`), **Docker** (sem `USER`, sem tag fixa, `curl | sh`, segredo em `ENV/ARG`), **GitHub Actions** (`pull_request_target` + checkout, `github.event.*` interpolado, action em `@main`, sem `permissions:`), **agentes/MCP** (`bypassPermissions`, allowlist `*`) e **links quebrados em qualquer `.md`** (inclusive `SKILL.md` e `references/`).
 - Marca `[entrada do usuario na linha]` quando há input externo direto na linha e aplica `banca:ok` para falsos positivos justificados.
 - Saída: resumo no console + `out/audit.json`.
 
@@ -77,8 +94,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/arch.mjs"                   # mapa completo + 
 node "${CLAUDE_SKILL_DIR}/scripts/arch.mjs" --src src         # escopo em pasta(s)
 ```
 
-- Constrói o grafo de imports entre arquivos (JS/TS/Astro/Vue/Svelte, Python, Go, Rust, C#, PHP, Ruby) sem dependências externas.
-- Calcula **ciclos de dependência**, **fan-in** (raio de explosão: arquivos mais importados), **fan-out** (módulos sobrecarregados), **arquivos órfãos** (sem quem importe, fora pontos de entrada/rotas/testes), **duplicação entre arquivos** (janelas normalizadas de 5 linhas), **deriva de casing** (`camelCase` vs `snake_case`) e **hotspots de risco** no git (`churn × tamanho × commits de fix/sec`).
+- Constrói o grafo de imports sem dependências externas: JS/TS/Astro/Vue/Svelte (relativos), Python, Go (pelo `module` do `go.mod`), Rust (`mod x;` e `use crate::`), Java/Kotlin (`import com.x.Y`), PHP (`require`/`include` e `use` com PSR-4 do `composer.json`) e Ruby (`require_relative`). Linguagem presente sem resolvedor (C#, Swift, Dart, C/C++...) sai em `grafoNaoCoberto` e vira `nao-verificado`: ciclo nunca é dado como "zero" sem ter sido medido.
+- Calcula **ciclos de dependência**, **fan-in** (raio de explosão: arquivos mais importados), **fan-out** (módulos sobrecarregados), **arquivos órfãos** (sem quem importe, fora pontos de entrada, rotas, testes, scripts com shebang e pastas `bin/`, `scripts/`, `tools/`), **duplicação entre arquivos** (janelas normalizadas de 5 linhas; trecho entre `===== BLOCO COMUM` e `===== FIM DO BLOCO COMUM` é cópia sincronizada e testada e fica fora), **deriva de casing** (`camelCase` vs `snake_case`) e **hotspots de risco** no git (`churn × tamanho × commits de fix/sec`).
 - Gera `out/audit-arch.json` e `out/audit-arch.mmd` (diagrama Mermaid pronto para abrir ou embutir no relatório).
 
 ### Cadeia de suprimentos e dependências (`deps.mjs`)
@@ -87,8 +104,9 @@ node "${CLAUDE_SKILL_DIR}/scripts/arch.mjs" --src src         # escopo em pasta(
 node "${CLAUDE_SKILL_DIR}/scripts/deps.mjs"                   # manifestos, lockfiles e scripts de install
 ```
 
-- Lê `package.json` + lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`), `requirements*.txt` / `pyproject.toml` / `poetry.lock` / `uv.lock`, `go.mod`, `Cargo.toml` / `Cargo.lock`.
-- Acusa **manifesto sem lockfile** (build não reproduzível → teto em `supply-chain`), versões abertas (`*`, `latest`, git sem commit, URL `http://`), e **scripts de instalação** (`preinstall`/`install`/`postinstall`) que executam código no `npm install`.
+- Lê, na raiz e em subprojetos: Node (`package.json` + `package-lock`/`pnpm-lock`/`yarn.lock`/`bun.lock`), Python (`requirements*.txt`, `pyproject.toml`, `Pipfile`, `uv.lock`/`poetry.lock`), Go (`go.sum`), Rust (`Cargo.lock`), PHP (`composer.lock`), Ruby (`Gemfile.lock`), Swift (`Package.resolved`) e JVM (Maven/Gradle). Lockfile do workspace na raiz cobre os filhos.
+- Acusa **manifesto sem lockfile** (build não reproduzível → teto em `supply-chain`; `requirements.txt` só vale como lockfile com `==` em toda linha), versões abertas (`*`, `latest`, `+`, git sem commit/rev/tag, `http://`, inclusive no `package-lock.json`) e **scripts de instalação** (npm `preinstall`/`install`/`postinstall`/`prepare`, `hasInstallScript` no lockfile, composer `post-install-cmd`).
+- Maven e Gradle sem `gradle.lockfile` saem como `nao-verificado` (transitivas não travadas), nunca como limpo.
 - Gera `out/audit-deps.json`.
 
 ### Consolidar os 3 relatórios no `audit.mjs`
@@ -102,14 +120,15 @@ Isso consolida todos os **tetos automáticos** em `out/audit.json` antes de cham
 ## 3. Loop da auditoria
 
 1. Rodar `arch.mjs` e `deps.mjs`, depois `audit.mjs --arch out/audit-arch.json --deps out/audit-deps.json`.
-   Falhas automáticas aplicam **teto ≤ 6** sem exceção:
+   Falhas automáticas aplicam **teto** sem exceção: 6, ou 4 para segredo exposto (âncora 4 da rubrica).
 
-   | Falha automática | Critério limitado a 6 |
+   | Falha automática | Critério limitado |
    |---|---|
-   | Segredo no código ou arquivo sensível fora do `.gitignore` | `seguranca`, `higiene-repo` |
+   | Segredo no código, config ou docs, ou no histórico recente do git | `seguranca` ≤ 4 |
+   | Arquivo sensível fora do `.gitignore` | `seguranca` ≤ 4, `higiene-repo` ≤ 6 |
    | Vulnerabilidade alta/crítica no audit de dependências | `seguranca`, `supply-chain` |
    | Manifesto de dependências sem lockfile | `supply-chain` |
-   | Teste falhou, estourou o tempo ou nenhum teste configurado | `confiabilidade`, `cobertura-verificacao` |
+   | Teste falhou, estourou o tempo, nenhum teste configurado, teste existe mas falta a ferramenta, ou `--sem-executar` | `confiabilidade`, `cobertura-verificacao` |
    | Erro de tipo ou lint falhou | `manutencao`, `confiabilidade` |
    | Marcador de conflito de merge | `confiabilidade`, `manutencao` |
    | Ciclos de dependência ou > 2 arquivos gigantes (> 1000 linhas) sem justificativa | `arquitetura` |
@@ -139,4 +158,7 @@ Isso consolida todos os **tetos automáticos** em `out/audit.json` antes de cham
 - **Saída limpa e objetiva:** os scripts resumem no terminal e guardam detalhes em `out/`. Na entrega, mostre tabela de notas, achados com `arquivo:linha`, falsos positivos descartados e o bloco `Não coberto`.
 - **Nunca inventar cobertura:** se `audit` ou `testes` deu `nao-configurado` ou `nao-verificado`, reporte exatamente isso.
 - **`out/` fora do git:** certifique-se de que `out/` esteja no `.gitignore` antes de recomendar commit.
+- **Falso positivo justificado:** comentário `banca:ok <motivo>` na linha. Use pouco e sempre com motivo; o avaliador lê o motivo.
+- **Opções:** `--sem-executar`, `--skip testes,tipos,lint,audit,varredura,historico`, `--historico <n commits>`, `--timeout <s>`, `--jobs <n>`, `--no-cache`, `--out <arquivo>`.
+- **A própria skill é testada:** `npm test` e `npm run lint` nesta pasta (zero dependências).
 - **Documentação viva:** se a auditoria corrigir arquitetura, segurança ou comandos do projeto, atualizar `CLAUDE.md` / `README.md` / `AGENTS.md`.

@@ -45,6 +45,13 @@ Os tetos do `check.mjs` vêm antes de tudo: critério com falha automática não
 - **8** — Cor, tipografia e tom de voz da marca aparecem em decisões de layout, não só na paleta.
 - **10** — Reconhecível como a marca mesmo sem o logo na tela.
 
+## Desempenho (medido no celular: 360 px, CPU 4x mais lenta, 4G lenta)
+Limites do web.dev (bom / precisa melhorar / ruim): LCP ≤ 2,5 s / ≤ 4 s / > 4 s · CLS ≤ 0,1 / ≤ 0,25 / > 0,25 · TBT ≤ 200 ms / ≤ 600 ms / > 600 ms.
+- **4** — LCP, CLS ou TBT na faixa ruim: a tela demora, pula ou trava ao tocar.
+- **6** — Nenhuma métrica ruim, mas uma ou mais em "precisa melhorar", ou CSS/JS bloqueando a pintura sem necessidade.
+- **8** — LCP, CLS e TBT na faixa boa; imagem com `width`/`height` (ou `aspect-ratio`); texto comprimido e estático com cache pelo servidor.
+- **10** — Também JS ≤ ~150 KB na primeira tela, imagem principal em WebP/AVIF no tamanho certo (`srcset`) e fonte que não esconde o texto enquanto carrega. Medido pelo servidor real, não por arquivo local.
+
 ## Qualidade do movimento (só se houver)
 - **4** — Animação atrasa a ação, trava ou entra em tudo do mesmo jeito.
 - **6** — Suave, mas decorativa: não explica nada da mudança de estado.
