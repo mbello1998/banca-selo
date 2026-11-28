@@ -32,9 +32,13 @@ jobs:
         run: node tools/sync-comum.mjs --check
       - name: lint
         run: |
+          node skills/banca-selo/tests/lint.mjs
           node skills/banca-selo-auditoria/tests/lint.mjs
           node skills/banca-selo-backend/tests/lint.mjs
           node skills/banca-selo-design/tests/lint.mjs
+      - name: testes banca-selo
+        working-directory: skills/banca-selo
+        run: node --test
       - name: testes auditoria
         working-directory: skills/banca-selo-auditoria
         run: node --test

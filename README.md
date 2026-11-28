@@ -2,7 +2,7 @@
   <img src="assets/banner.png" alt="Banca-selo — selo de entrega 8+ para Design, Backend e Auditoria Universal" width="100%">
 </p>
 
-Três skills para **Claude Code** e **Antigravity** que formam um ecossistema completo de qualidade: o trabalho só recebe o selo de entrega quando todas as notas chegam a **8+**.
+Quatro skills para **Claude Code** e **Antigravity** que formam um ecossistema completo de qualidade: o trabalho só recebe o selo de entrega quando todas as notas chegam a **8+**.
 
 | Skill | Para quê | Comando |
 |---|---|---|

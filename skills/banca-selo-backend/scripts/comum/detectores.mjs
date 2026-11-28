@@ -49,8 +49,8 @@ export const SUSPEITAS_COMUNS = [
   ], // banca:ok definicao do detector
   [
     'xss-html-cru',
-    /\.innerHTML\s*=(?!\s*["'`][^"'`$]*["'`]\s*;?\s*$)|dangerouslySetInnerHTML|\bv-html=|\|\s*safe\b|\bmark_safe\(|autoescape\s+off|\{\{\{[^}]+\}\}\}|<%-/,
-  ], // banca:ok definicao do detector
+    /\.innerHTML\s*=(?!\s*["'`][^"'`$]*["'`]\s*;?\s*$)|dangerouslySetInnerHTML|\bv-html=|\|\s*safe\b|\bmark_safe\(|autoescape\s+off|\{\{\{[^}]+\}\}\}|<%-/, // banca:ok definicao do detector
+  ],
   ['comando-montado', /\bos\.system\(|\bos\.popen\(|\bRuntime\.getRuntime\(\)\.exec\(|\bexec\.Command\("(sh|bash|cmd)"|\bProcess\.Start\(/], // banca:ok definicao do detector
   [
     'caminho-de-arquivo-do-usuario',

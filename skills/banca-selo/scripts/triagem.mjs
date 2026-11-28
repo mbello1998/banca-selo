@@ -11,7 +11,15 @@ import { args, mkdir, analisarProjeto, gerarGrade, salvarHistorico } from './_li
 const o = args();
 const analise = analisarProjeto('.');
 const pilar = o.pilar && o.pilar !== true ? String(o.pilar) : null;
-const relatorio = pilar ? { ...analise, ...gerarGrade(pilar, analise) } : analise;
+let relatorio = analise;
+if (pilar) {
+  try {
+    relatorio = { ...analise, ...gerarGrade(pilar, analise) };
+  } catch (e) {
+    console.error(`triagem.mjs: ${e.message}`);
+    process.exit(2);
+  }
+}
 
 if (o.out && o.out !== true) {
   mkdir(path.dirname(o.out));

@@ -3,6 +3,7 @@
 import path from 'node:path';
 import { readJson, readText } from './processo.mjs';
 import { walk, SKIP_SEGREDO } from './arquivos.mjs';
+import { gitInfo, ignored } from './git.mjs';
 import { segredoNaLinha, TEXTO_SEGREDO } from './segredos.mjs';
 import { pastasDeProjeto } from './plano.mjs';
 import { SUSPEITAS_COMUNS, analisarLinha, ehCli } from './detectores.mjs';
@@ -18,26 +19,33 @@ const COR_SOLTA = /#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b|(?:rgba?|hsla?|o
 const temProp = (obj, set) => obj && Object.keys(obj).some((k) => set.has(k));
 
 export function analisarProjeto(raiz = '.') {
-  const cwd = process.cwd();
-  const prev = cwd;
-  if (path.resolve(raiz) !== path.resolve(cwd)) process.chdir(raiz);
+  const prev = process.cwd();
+  if (path.resolve(raiz) !== path.resolve(prev)) process.chdir(raiz);
   try {
     const arquivos = walk(['.']);
     const pastas = pastasDeProjeto();
+    const ign = gitInfo('HEAD') ? ignored(arquivos) : new Set();
     const uiFiles = [];
     const backFiles = [];
     let temCli = false;
     let temBackManifest = false;
+    let uiPorDep = false;
+    let backPorDep = false;
+    let temTestScript = false;
+
+    for (const d of pastas) {
+      const pkg = readJson(path.join(d, 'package.json'));
+      if (!pkg) continue;
+      const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+      if (temProp(deps, UI_DEPS)) uiPorDep = true;
+      if (temProp(deps, BACK_DEPS)) backPorDep = true;
+      if (pkg.scripts && pkg.scripts.test && !/no test specified/.test(pkg.scripts.test)) temTestScript = true;
+    }
 
     for (const f of arquivos) {
       if (UI_EXT.test(f)) uiFiles.push(f);
       if (BACK_MANIFEST.test(f)) temBackManifest = true;
     }
-
-    const pkg = readJson('package.json');
-    const deps = { ...(pkg && pkg.dependencies), ...(pkg && pkg.devDependencies) };
-    const uiPorDep = temProp(deps, UI_DEPS);
-    const backPorDep = temProp(deps, BACK_DEPS);
 
     const pontosFront = [];
     const pontosBack = [];
@@ -54,7 +62,8 @@ export function analisarProjeto(raiz = '.') {
 
     for (const f of arquivos) {
       const bn = path.basename(f);
-      if (/^(\.env(\.[\w.-]+)?|[^\\/]+\.env|token\.json|credentials?\.json|[^\\/]*\.pem|id_rsa)$/i.test(bn) && !/example|sample|template/i.test(bn)) {
+      const ignorado = ign.has(f);
+      if (!ignorado && /^(\.env(\.[\w.-]+)?|[^\\/]+\.env|token\.json|credentials?\.json|[^\\/]*\.pem|id_rsa)$/i.test(bn) && !/example|sample|template/i.test(bn)) {
         envExposto++;
         pontosAudit.push(`arquivo sensivel: ${f}`);
       }
@@ -111,7 +120,7 @@ export function analisarProjeto(raiz = '.') {
         if (ehBack) backFiles.push(f);
         for (let i = 0; i < lines.length; i++) {
           const l = lines[i];
-          if (segredoNaLinha(l)) {
+          if (!ignorado && segredoNaLinha(l)) {
             segredos++;
             const msg = `segredo exposto: ${f}:${i + 1}`;
             pontosAudit.push(msg);
@@ -138,8 +147,9 @@ export function analisarProjeto(raiz = '.') {
     }
 
     const extraSeg = walk(['.'], { skip: SKIP_SEGREDO }).filter((f) => !arquivos.includes(f));
+    const ignExtra = gitInfo('HEAD') ? ignored(extraSeg) : new Set();
     for (const f of extraSeg) {
-      if (!TEXTO_SEGREDO.test(f)) continue;
+      if (ignExtra.has(f) || !TEXTO_SEGREDO.test(f)) continue;
       const lines = readText(f).split(/\r?\n/);
       for (let i = 0; i < lines.length; i++) {
         if (segredoNaLinha(lines[i])) {
@@ -151,10 +161,11 @@ export function analisarProjeto(raiz = '.') {
       }
     }
 
-    const temTestes = !!(pkg && pkg.scripts && pkg.scripts.test && !/no test specified/.test(pkg.scripts.test)) || arquivos.some((f) => /test|spec/i.test(f));
+    const temPkg = pastas.some((d) => Boolean(readJson(path.join(d, 'package.json'))));
+    const temTestes = temTestScript || arquivos.some((f) => /test|spec/i.test(f));
     const temLock = arquivos.some((f) => /^(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|go\.sum|Cargo\.lock|composer\.lock|Gemfile\.lock)$/i.test(path.basename(f)));
-    if ((pkg || temBackManifest) && !temTestes) pontosBack.push('nenhum script ou arquivo de teste detectado');
-    if ((pkg || temBackManifest) && !temLock) pontosAudit.push('manifesto sem lockfile detectado');
+    if ((temPkg || temBackManifest) && !temTestes) pontosBack.push('nenhum script ou arquivo de teste detectado');
+    if ((temPkg || temBackManifest) && !temLock) pontosAudit.push('manifesto sem lockfile detectado');
 
     const temFront = uiPorDep || uiFiles.length > 0;
     const temBack = backPorDep || backFiles.length > 0 || (temBackManifest && !temFront);
@@ -185,7 +196,10 @@ export function analisarProjeto(raiz = '.') {
   }
 }
 
+export const PILARES_VALIDOS = new Set(['design', 'backend', 'auditoria']);
+
 export function gerarGrade(pilar, analise) {
+  if (!PILARES_VALIDOS.has(pilar)) throw new Error(`pilar invalido: ${pilar}. Use design, backend ou auditoria`);
   const c = analise.contagens;
   const s = analise.sinais;
   if (pilar === 'design') {
@@ -228,7 +242,7 @@ export function gerarGrade(pilar, analise) {
     grade: [
       { criterio: 'seguranca', motivo: c.segredos || c.envExposto ? 'segredo/.env exposto' : c.dockerSemUser ? 'Docker sem USER' : 'sem segredo obvio', estimativa: segA, alvo: '8' },
       { criterio: 'supply-chain', motivo: !s.temLock ? 'manifesto sem lockfile' : 'lockfile presente (audit offline)', estimativa: supA, alvo: '8' },
-      { criterio: 'cobertura-verificacao', motivo: !s.temTestes ? 'sem testes detectados' : 'suíte nao executada na triagem', estimativa: cobA, alvo: '8' },
+      { criterio: 'cobertura-verificacao', motivo: !s.temTestes ? 'sem testes detectados' : 'suite nao executada na triagem', estimativa: cobA, alvo: '8' },
       { criterio: 'arquitetura', motivo: 'nao medido na triagem (requer arch.mjs)', estimativa: 'nao medido', alvo: '8+' },
     ],
   };

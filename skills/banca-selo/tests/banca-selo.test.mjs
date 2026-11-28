@@ -97,10 +97,64 @@ test('historico: salva snapshot, backup seguro (sem .env/node_modules) e compara
     assert.equal(snaps.length, 2);
     for (const s of snaps) {
       const bkp = path.join(f.dir, 'out/historico', s, 'backup');
-      assert.ok(!fs.existsSync(path.join(bkp, '.env')));
+    assert.ok(!fs.existsSync(path.join(bkp, '.env')));
       assert.ok(!fs.existsSync(path.join(bkp, 'node_modules')));
       assert.ok(fs.existsSync(path.join(bkp, 'src/app.js')));
     }
+  } finally {
+    f.limpar();
+  }
+});
+
+test('regressao: .env ignorado pelo git nao vira falso positivo, monorepo e detectado e --pilar invalido sai com codigo 2', () => {
+  const f = fixture(
+    {
+      '.gitignore': '.env\n',
+      '.env': `TOKEN=${fake.github()}\n`,
+      'apps/web/package.json': '{"name":"web","dependencies":{"react":"^18.0.0"}}',
+      'apps/api/package.json': '{"name":"api","dependencies":{"express":"^4.19.0"}}',
+    },
+    { git: true, commits: [{ '.gitignore': '.env\n' }] },
+  );
+  try {
+    const r = rodar('triagem.mjs', ['--pilar', 'auditoria', '--json'], { cwd: f.dir });
+    assert.equal(r.code, 0);
+    const j = JSON.parse(r.out);
+    assert.equal(j.perfil, 'fullstack');
+    assert.equal(j.contagens.envExposto, 0);
+    assert.ok(!j.pontosRuins.some((x) => /\.env/.test(x)));
+
+    const bad = rodar('triagem.mjs', ['--pilar', 'invalido'], { cwd: f.dir });
+    assert.equal(bad.code, 2);
+  } finally {
+    f.limpar();
+  }
+});
+
+test('regressao: historico normaliza audit.json nativo, omite segredo em diff.patch e bloqueia path traversal', () => {
+  const f = fixture(
+    {
+      'src/a.js': 'export const a = 1;\n',
+      'out/audit.json': JSON.stringify({
+        escala: 'SMALL',
+        tetos: { seguranca: 4 },
+        motivos: { seguranca: ['segredo exposto'] },
+        segredos: [{ at: 'src/a.js:1', regra: 'token-github' }],
+      }),
+    },
+    { git: true, commits: [{ 'src/a.js': 'export const a = 0;\n' }] },
+  );
+  try {
+    fs.writeFileSync(path.join(f.dir, 'src/a.js'), `export const k = "${fake.github()}";\n`);
+    const r = rodar('historico.mjs', ['--in', 'out/audit.json', '--arquivos', '../fora.txt,src/a.js'], { cwd: f.dir });
+    assert.equal(r.code, 0);
+    const guia = fs.readFileSync(path.join(f.dir, 'out/historico/GUIA.md'), 'utf8');
+    assert.match(guia, /seguranca.*<=4/);
+    assert.match(guia, /token-github/);
+    const snap = fs.readdirSync(path.join(f.dir, 'out/historico')).find((x) => !x.endsWith('.md'));
+    const patch = fs.readFileSync(path.join(f.dir, 'out/historico', snap, 'backup/diff.patch'), 'utf8');
+    assert.ok(!patch.includes('A1b2C3d4'));
+    assert.match(patch, /linha omitida: contem segredo/);
   } finally {
     f.limpar();
   }
