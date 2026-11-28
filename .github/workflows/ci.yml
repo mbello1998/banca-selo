@@ -1,0 +1,67 @@
+# Roda as mesmas checagens do desenvolvimento local, em Linux e Windows.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 9 * * 1' # toda segunda: pega vulnerabilidade nova nas dependencias sem precisar de commit
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testes:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 50 # historico para o teste de segredo no git
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: compartilhado igual nas 3 skills
+        run: node tools/sync-comum.mjs --check
+      - name: lint
+        run: |
+          node skills/banca-selo-auditoria/tests/lint.mjs
+          node skills/banca-selo-backend/tests/lint.mjs
+          node skills/banca-selo-design/tests/lint.mjs
+      - name: testes auditoria
+        working-directory: skills/banca-selo-auditoria
+        run: node --test
+      - name: testes backend
+        working-directory: skills/banca-selo-backend
+        run: node --test
+      - name: testes design (Chrome do runner)
+        working-directory: skills/banca-selo-design
+        run: node --test
+
+  supply-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: node_modules vendorizado = tarball oficial do npm (sha512 + arquivo a arquivo)
+        run: node tools/verificar-vendor.mjs
+      - name: npm audit da design (unica com dependencias)
+        working-directory: skills/banca-selo-design
+        run: npm audit --audit-level=high
+      - name: a banca-selo-auditoria audita o proprio repositorio
+        run: |
+          node skills/banca-selo-auditoria/scripts/arch.mjs
+          node skills/banca-selo-auditoria/scripts/deps.mjs
+          node skills/banca-selo-auditoria/scripts/audit.mjs --arch out/audit-arch.json --deps out/audit-deps.json

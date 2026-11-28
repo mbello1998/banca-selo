@@ -1,0 +1,59 @@
+{
+  "geradoEm": "2026-11-28 11:30",
+  "fonte": "transcripts do Claude Code (campo usage de cada resposta); horario de Brasilia",
+  "total": {
+    "ativoMin": 261,
+    "subagentes": 11,
+    "subagentesMin": 34,
+    "respostas": 821,
+    "tokensSaida": 961212,
+    "tokensEntrada": 1688,
+    "tokensCacheGravado": 3306787,
+    "tokensCacheLido": 277412537,
+    "tokensTotal": 281682224,
+    "inicio": "2026-11-27 16:40",
+    "ultimo": "2026-11-28 11:29",
+    "sessoes": 3
+  },
+  "sessoes": [
+    {
+      "ini": "2026-11-27 16:40",
+      "fim": "2026-11-27 18:27",
+      "ativoMin": 58,
+      "subagentes": 4,
+      "subagentesMin": 3,
+      "respostas": 184,
+      "tokensSaida": 173782,
+      "tokensEntrada": 394,
+      "tokensCacheGravado": 617128,
+      "tokensCacheLido": 41066739,
+      "tokensTotal": 41858043
+    },
+    {
+      "ini": "2026-11-27 21:59",
+      "fim": "2026-11-28 02:05",
+      "ativoMin": 109,
+      "subagentes": 5,
+      "subagentesMin": 9,
+      "respostas": 320,
+      "tokensSaida": 384345,
+      "tokensEntrada": 646,
+      "tokensCacheGravado": 1539097,
+      "tokensCacheLido": 113841130,
+      "tokensTotal": 115765218
+    },
+    {
+      "ini": "2026-11-28 09:55",
+      "fim": "2026-11-28 11:29",
+      "ativoMin": 94,
+      "subagentes": 2,
+      "subagentesMin": 22,
+      "respostas": 317,
+      "tokensSaida": 403085,
+      "tokensEntrada": 648,
+      "tokensCacheGravado": 1150562,
+      "tokensCacheLido": 122504668,
+      "tokensTotal": 124058963
+    }
+  ]
+}

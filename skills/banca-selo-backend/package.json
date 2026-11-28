@@ -1,0 +1,11 @@
+{
+  "name": "banca-selo-backend-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Scripts da banca-selo backend. Zero dependencias: so Node 18+.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "lint": "node tests/lint.mjs"
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: banca-selo-design
-description: Banca-selo de design (antigo contrato-de-estilo) — banca avaliadora que só dá o selo de entrega quando todas as notas chegam a 8+. Melhora o design de qualquer interface — site, app web, app mobile ou programa desktop — sem quebrar o que funciona. Checagens automáticas (axe-core, alvos de toque, rolagem horizontal, texto cortado, foco visível, cor solta fora dos tokens) limitam as notas; rubrica com âncoras 4/6/8/10; avaliador separado que só vê as imagens; captura antes/depois em 360/768/1440 px; modo rápido para ajustes e completo (máx. 4 rodadas) para telas novas. Dependências inclusas. Use SEMPRE ao terminar qualquer trabalho que mexa em interface (tela, página, componente, estilo) em qualquer projeto, antes de declarar pronto. Use também quando o usuário pedir "melhora o design", "deixa mais bonito", "dá um upgrade visual", "aplica a banca-selo", "passa na banca", "aplica o contrato de estilo" ou invocar /banca-selo-design.
+description: Use SEMPRE ao terminar qualquer trabalho que mexa em interface (tela, página, componente, estilo, layout) em qualquer projeto, antes de declarar pronto: site, app web, app mobile ou programa desktop. Use também quando o usuário pedir "melhora o design", "deixa mais bonito", "dá um upgrade visual", "a página está lenta", "melhora a acessibilidade", "aplica a banca-selo", "passa na banca", "aplica o contrato de estilo" ou invocar /banca-selo-design. Irmã de banca-selo-backend (APIs) e banca-selo-auditoria (repositório inteiro).
 ---
 
 # Banca-selo · design
@@ -89,6 +89,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/check.mjs" --url http://localhost:4321 --pages
 - Tipografia do texto corrido (parágrafos, listas, células com 40+ caracteres): corpo < 14 px no celular é teto; < 16 px, entrelinha < 1,3 e linha com mais de 90 caracteres no desktop viram suspeita.
 - Reflow (WCAG 1.4.10): a página em 320 px, que equivale a 1280 px com zoom de 400%, não pode rolar de lado.
 - Modo escuro: contraste de novo com `prefers-color-scheme: dark`, quando a página tem modo escuro.
+- **Desempenho** (celular 360 px, CPU 4x mais lenta, 4G lenta, por página): LCP, CLS, TBT, FCP e TTFB pelos limites do web.dev. LCP, CLS ou TBT na faixa ruim (> 4 s, > 0,25, > 600 ms) é teto; "precisa melhorar" vira suspeita. Na rede: CSS/JS bloqueando a pintura, imagem sem `width`/`height` (CLS), imagem > 200 KB ou fora de WebP/AVIF, texto sem compressão, estático sem cache e JS total. Arquivo `.html` local mede só a página (sem rede): para compressão e cache, aponte para o servidor. `--no-perf` pula.
+- Alvo de toque: o teto usa 44 px (WCAG 2.5.5 AAA e guias da Apple/Google); o mínimo AA (2.5.8) é 24 px. O relatório cita os dois.
 - Regras de boas práticas do axe (um `main`, um `h1`, ordem dos títulos, landmarks) não limitam nota: vão como **suspeitas** para o avaliador decidir.
 - O relatório lista o que **não foi coberto** (leitor de tela real, estados que exigem interação). Isso vai na entrega.
 - No código (`--src`): cor solta (`#hex`, `rgb()`, `hsl()`, `oklch()`) fora dos arquivos de token. Definições `--var: valor` e SVG inline são permitidas. `--tokens arq1,arq2` aponta os arquivos de token; padrão: nomes com `token`, `theme` ou `variables`.
@@ -143,6 +145,7 @@ Ordem padrão: A → B → C. Movimento por último.
    | Texto corrido < 14 px no celular | legibilidade-celular |
    | Reflow falhou em 320 px (WCAG 1.4.10) | legibilidade-celular |
    | Contraste no modo escuro | acessibilidade |
+   | LCP > 4 s, CLS > 0,25 ou TBT > 600 ms no celular | desempenho |
 
 2. Capturar o "depois" e gerar o `--compare`. OLHAR as imagens de `out/compare/`, a miniatura borrada (`out/after/squint/`) e o `diff.json`: tela com % alto que não estava no pedido é mudança não pedida, então desfaça ou pergunte.
 3. Dar nota de 1 a 10 usando as âncoras de `references/rubrica.md` (4, 6, 8, 10 por critério), respeitando os tetos do passo 1.
@@ -157,6 +160,7 @@ Ordem padrão: A → B → C. Movimento por último.
    - estados e feedback (hover, foco, erro, vazio, carregando)
    - acessibilidade (contraste, foco, tamanho de alvo ≥ 44 px)
    - fidelidade à marca
+   - desempenho (medido: LCP, CLS, TBT no celular)
    - qualidade do movimento (se houver)
 4. Corrigir na ordem: todas as falhas automáticas do `check.mjs`, depois os 3 piores problemas (os do avaliador, no modo completo). Repetir até todas as notas serem 8+ (respeitando o limite de rodadas da seção 1).
 5. Só então apresentar, com o antes/depois e a tabela de notas final. Dizer quem deu a nota (avaliador ou autoavaliação) e o resultado do `check.mjs` (passou ou o que ficou).
@@ -166,3 +170,4 @@ Ordem padrão: A → B → C. Movimento por último.
 - Manter o CLAUDE.md do projeto atualizado a cada decisão de design (tokens, fontes, cor de destaque, componentes), sem precisar pedir.
 - Screenshots, comparações e `check.json` vão em `out/` e não são versionados (adicionar `out/` ao `.gitignore`).
 - Mudanças grandes vão em etapas pequenas e verificáveis. Nunca reescrever tudo de uma vez.
+- **Dependências:** `node_modules/` vem versionado (playwright-core e axe-core, versões exatas), travado pelo `package-lock.json` (sha512). Se a pasta sumir, o script roda `npm ci --ignore-scripts` sozinho. `npm test` e `npm run lint` nesta pasta testam a própria skill.

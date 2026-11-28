@@ -1,0 +1,11 @@
+{
+  "name": "banca-selo-auditoria-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Scripts da banca-selo auditoria. Zero dependencias: so Node 18+.",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test",
+    "lint": "node tests/lint.mjs"
+  }
+}

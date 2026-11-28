@@ -29,9 +29,9 @@ Antes das notas:
 1. Primeira impressão (2 segundos): olhe a miniatura borrada. O que chama o olho primeiro? É a ação principal? Responda em uma linha.
 2. Descreva a tela em UMA frase (o que ela é e o que o usuário faz nela). Se não conseguir, hierarquia não passa de 6.
 
-Para cada critério da rubrica, dê uma nota de 1 a 10 usando as âncoras. Avalie a coluna "Depois"; a coluna "Antes" é só referência. A nota nunca passa do teto do check.json. Pule "qualidade do movimento" (imagens estáticas).
+Para cada critério da rubrica, dê uma nota de 1 a 10 usando as âncoras. Avalie a coluna "Depois"; a coluna "Antes" é só referência. A nota nunca passa do teto do check.json. Pule "qualidade do movimento" (imagens estáticas). "Desempenho" sai só do check.json (● medido); se "desempenho" estiver vazio ou com "erro", a nota é "não medido" e vai para o "não coberto".
 Toda evidência leva uma marca:
-- ● medido: vem do check.json (contraste, alvo, rolagem, tipografia, reflow).
+- ● medido: vem do check.json (contraste, alvo, rolagem, tipografia, reflow, desempenho: "desempenho[].metricas" e "faixas").
 - ◐ visto: você viu na imagem; outra pessoa poderia discordar.
 - ○ precisa de humano: depende de leitor de tela, interação ou da marca real. Não chute: entregue para o "não coberto".
 
@@ -49,6 +49,7 @@ Em uma frase: <o que a tela é e o que o usuário faz nela>
 | estados | n | ... | ... |
 | acessibilidade | n | ... | ... |
 | marca | n | ... | ... |
+| desempenho | n ou "não medido" | ... | ● LCP / CLS / TBT do check.json |
 
 Pedido x entregue:
 - Falta ou pela metade: <...> (ou "nada")
