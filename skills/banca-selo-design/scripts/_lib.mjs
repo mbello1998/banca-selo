@@ -111,3 +111,11 @@ export function slug(p) {
 }
 
 export const mkdir = (d) => fs.mkdirSync(d, { recursive: true });
+
+// Fundo e texto do html/body e dos primeiros blocos. Comparar claro x prefers-color-scheme: dark
+// diz se a pagina tem modo escuro (ler as regras CSS falha em file:// e em folha de outro dominio).
+// Roda dentro da pagina (page.evaluate).
+export function coresDaPagina() {
+  const els = [document.documentElement, document.body, ...document.body.querySelectorAll('main,header,section,article,p,h1,h2,button,a')].slice(0, 25);
+  return els.map((e) => { const s = getComputedStyle(e); return s.backgroundColor + '/' + s.color; }).join('|');
+}

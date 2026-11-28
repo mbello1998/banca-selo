@@ -7,12 +7,12 @@ Os tetos do `check.mjs` vêm antes de tudo: critério com falha automática não
 - **4** — Vários elementos disputam atenção; não dá pra dizer qual é a ação principal.
 - **6** — Existe um título claro, mas a ação principal se confunde com ações secundárias.
 - **8** — Um ponto focal só; a ação principal é achada em menos de 2 s; secundárias visivelmente mais fracas.
-- **10** — A ordem de leitura (focal → apoio → ação) é óbvia mesmo com a tela borrada ou em miniatura.
+- **10** — A ordem de leitura (focal → apoio → ação) é óbvia mesmo com a tela borrada ou em miniatura (`out/after/squint/`), e a tela se explica em uma frase.
 
 ## Legibilidade em tela de celular (360 px)
 - **4** — Texto < 14 px, linhas encostando na borda ou conteúdo vazando da tela.
 - **6** — Lê, mas com esforço: corpo pequeno, linhas longas demais ou blocos espremidos.
-- **8** — Corpo ≥ 16 px, entrelinha ≥ 1.4, margem lateral ≥ 16 px, nada cortado nem vazando.
+- **8** — Corpo ≥ 16 px, entrelinha ≥ 1.4, margem lateral ≥ 16 px, nada cortado nem vazando, reflow em 320 px sem rolar de lado.
 - **10** — Escala tipográfica reorganizada para o celular (não só encolhida); leitura confortável com uma mão.
 
 ## Consistência

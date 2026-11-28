@@ -33,6 +33,7 @@ Tarefa que mexe em backend **e** interface: este contrato no backend, `banca-sel
 | `check.mjs` | Obrigatório | Obrigatório |
 | `probe.mjs` | Só as rotas tocadas, se houver API | Todas as rotas tocadas e as vizinhas que dependem do mesmo código |
 | `bench.mjs` | Só se a tarefa mexeu em caminho quente (consulta, laço, cache, I/O) | Sempre que houver API, antes e depois |
+| `mutate.mjs` | Só se mexeu em regra de negócio (condição, cálculo, limite) | Sempre, na última rodada antes de entregar |
 | Notas | Você mesmo, com a rubrica, só nos critérios que a tarefa tocou | Avaliador separado (subagente), com a rubrica, em todos os critérios |
 | Rodadas | 1 rodada; se algo ficar < 8, corrige e roda de novo só o `check.mjs` | Até todas as notas 8+, **no máximo 4 rodadas** |
 | Entrega | 1 linha por critério tocado + falhas corrigidas | Tabela completa + antes/depois + o que mudou por rodada |
@@ -42,7 +43,7 @@ Mexeu em autenticação, permissão, pagamento ou migração destrutiva: sempre 
 
 ### Limite de rodadas (modo completo)
 
-Uma rodada = corrigir → `probe.mjs` → `bench.mjs` → `check.mjs --probe --bench` → avaliador. Na 4ª rodada, se ainda houver nota < 8, **parar** e entregar com este relatório, sem começar a 5ª:
+Uma rodada = corrigir → `probe.mjs` → `bench.mjs` → (`mutate.mjs`) → `check.mjs --probe --bench --mutacao` → avaliador. Na 4ª rodada, se ainda houver nota < 8, **parar** e entregar com este relatório, sem começar a 5ª:
 
 ```
 Parei na rodada 4 de 4.
@@ -56,7 +57,7 @@ Pare antes da 4ª também se duas rodadas seguidas não subirem nenhuma nota: o 
 
 ## 2. Ferramentas
 
-Scripts em `${CLAUDE_SKILL_DIR}/scripts/` (`${CLAUDE_SKILL_DIR}` = a pasta deste `SKILL.md`; se a variável não expandir, use o caminho real, ex.: `~/.claude/skills/banca-selo-backend`). Só precisam de Node 18+, sem instalação. Rodar sempre na raiz do projeto.
+Scripts em `${CLAUDE_SKILL_DIR}/scripts/` (`${CLAUDE_SKILL_DIR}` = a pasta deste `SKILL.md`; se a variável não expandir, use o caminho real — no Claude Code `~/.claude/skills/banca-selo-backend`, no Antigravity `~/.gemini/config/plugins/claude-skills/skills/banca-selo-backend`). Só precisam de Node 18+, sem instalação. Rodar sempre na raiz do projeto.
 
 ### Checar
 
@@ -75,7 +76,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/check.mjs" --src src --full   # sem git ou pro
   - **Tetos:** segredo no código (o valor nunca é impresso), `.env` ou arquivo de credencial (`client_secret*.json`, `token.json`, `*.pem`, `cookies.txt`, `id_rsa`...) fora do `.gitignore`, sobra de debug (`console.log`, `print(`, `debugger`, `pdb`, `dbg!`...), marcador de conflito de merge.
   - Em arquivo de CLI/script (`argparse`, `click`, `sys.argv`, shebang, pasta `bin/`/`scripts/`, ou `if __name__ == "__main__"` sem subir servidor), `print`/`console.log` é o produto: vira suspeita, não teto.
   - **Suspeitas** (não limitam nota, vão pro avaliador): SQL montado com string, `catch`/`except` vazio, HTTP sem timeout (`requests`, `httpx`, `urlopen`, `http.Get`), subprocesso sem timeout, conexão aberta por chamada (sem pool), sleep bloqueante, TODO novo, CORS `*`, TLS desligado, `eval`/`exec`/`shell=True`.
-  - Falso positivo: comentário `contrato:ok` na linha. Use pouco e só com motivo.
+  - Falso positivo: comentário `banca:ok` na linha (o antigo `contrato:ok` ainda vale). Use pouco e só com motivo.
 - Saída: resumo no console, `out/check-backend.json` e código de saída 1 se algum critério ficou limitado.
 - Testes lentos: `--timeout 600` (segundos por comando; no estouro a árvore de processos é morta). Pular etapa: `--skip audit,lint`.
 - Juntar os medidos: `--probe out/probe/compare.json` (quebra → teto 6 em contrato) e `--bench out/bench/compare.json` (nota medida vira teto de desempenho e conectividade-recursos; regressão → teto 6).
@@ -111,6 +112,27 @@ node "${CLAUDE_SKILL_DIR}/scripts/bench.mjs" --compare out/bench/before.json out
 - Ruído: o nível 1 roda em 3 rodadas (`--rounds`); o `--compare` só acusa regressão quando o p95 piora mais que `--limiar` (25%), mais de 5 ms **e** mais que 2× o ruído. Mudança de desempenho dentro do ruído é neutra: **neutro = reverter**, não manter complexidade que não pagou nada.
 - Mesmas travas do probe (só GET e só localhost sem `--allow-write`/`--allow-remote`). **Não** rodar contra rota que chama API externa (YouTube, pagamento, IA): a carga vai pra lá e gera rate limit. Use rota que só lê dados locais.
 - Registrar cada tentativa de otimização, inclusive as revertidas, numa tabela `ideia | antes → depois | mantida/revertida | por quê` no CLAUDE.md ou PERF.md do projeto, pra ninguém repetir ideia que já falhou.
+
+### Os testes pegam uma regressão? (mutação)
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/mutate.mjs"            # até 8 mutantes nas linhas que o diff adicionou
+node "${CLAUDE_SKILL_DIR}/scripts/mutate.mjs" --max 15   # mais mutantes, mais tempo
+```
+
+- Cada mutante troca **um** operador numa linha alterada: `==`/`!=`, `<`/`>=`, `and`/`or`, `&&`/`||`, `True`/`False`, `+ 1`/`- 1`. Depois roda os testes. **Morto** quer dizer que os testes pegaram. **Vivo** quer dizer que os testes passaram com o código errado: aquela lógica não está coberta.
+- Placar < 50% (com 3+ mutantes) limita **correção** a 6. Mutante vivo vira um teste novo na rodada seguinte.
+- Ele mexe nos arquivos do projeto, mas com segurança: o original fica em memória e num diário (`out/.mutacao-em-andamento.json`). A restauração é byte a byte depois de cada mutante, no Ctrl+C e no início da próxima execução, se o processo cair. Nunca rode dois ao mesmo tempo.
+- Custo: N × o tempo dos testes. Mantenha `--max` baixo em suíte lenta, ou passe `--cmd` com um subconjunto rápido.
+
+### Segurança
+
+Suspeita de segurança do `check.mjs` é padrão de texto, não veredito. Antes de acusar, siga `references/seguranca.md` (método da Sentry/OWASP):
+- rastreie se o valor vem do atacante ou da configuração do servidor;
+- veja se o framework já protege;
+- só reporte confiança alta.
+
+O check prioriza as suspeitas com `[entrada do usuario na linha]`.
 
 - Sem API (worker, script, CLI): o "antes/depois" é a saída dos testes e, se fizer sentido, a saída do comando em uma entrada fixa (`out/before.txt` x `out/after.txt`).
 
@@ -154,7 +176,7 @@ Ordem padrão: A → B → C → D.
 
 ## 6. Loop antes de entregar
 
-1. Rodar `probe.mjs` e `bench.mjs` (depois) com os `--compare`, e então `check.mjs --probe out/probe/compare.json --bench out/bench/compare.json`. Cada falha limita a nota de um critério a **no máximo 6**, sem exceção:
+1. Rodar `probe.mjs` e `bench.mjs` (depois) com os `--compare`, `mutate.mjs` quando a tarefa mexeu em regra de negócio, e então `check.mjs --probe out/probe/compare.json --bench out/bench/compare.json --mutacao out/mutacao.json`. Cada falha limita a nota de um critério a **no máximo 6**, sem exceção:
 
    | Falha automática | Critério limitado a 6 |
    |---|---|
@@ -169,6 +191,8 @@ Ordem padrão: A → B → C → D.
    | Quebra no `probe.mjs --compare` (não pedida) | contrato |
    | Regressão além do ruído no `bench.mjs --compare` | desempenho |
    | Nota medida do `bench.mjs` | desempenho, conectividade-recursos e console ficam limitados à nota medida (pode ser < 6) |
+   | Mutação < 50% no código alterado (`mutate.mjs`, 3+ mutantes) | correção |
+   | Status 200 com `error` no corpo (`probe.mjs --compare`) | contrato |
 
 2. LER `out/probe/compare.json`, `out/bench/compare.json` e `out/check-backend.json`.
 3. Dar nota de 1 a 10 usando as âncoras de `references/rubrica.md` (4, 6, 8, 10 por critério), respeitando os tetos do passo 1.
@@ -187,7 +211,7 @@ Ordem padrão: A → B → C → D.
    - saída no console (medido: terminal limpo e objetivo sob carga, sem trace, sem segredo, com data/hora e nível)
    - manutenção (legível, tipado, sem duplicação, nomes claros)
 4. Corrigir na ordem: todas as falhas automáticas, depois P0/P1 do avaliador, as suspeitas que ele confirmou, o "pedido x entregue", e por fim os demais piores problemas. Repetir até todas as notas serem 8+ (respeitando o limite de rodadas da seção 1).
-5. Só então apresentar, com a tabela de notas final, o resultado do `check.mjs` (passou ou o que ficou, incluindo o que saiu como `nao-configurado`/`nao-verificado`) e o resumo do `--compare`. Dizer quem deu a nota (avaliador ou autoavaliação).
+5. Só então apresentar, com a tabela de notas final, os problemas que **já existiam** (separados do que o diff fez), o que **não foi coberto**, o resultado do `check.mjs` (passou ou o que ficou, incluindo o que saiu como `nao-configurado`/`nao-verificado`) e o resumo do `--compare`. Dizer quem deu a nota (avaliador ou autoavaliação).
 
 ## 7. Regras gerais
 

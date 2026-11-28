@@ -17,6 +17,7 @@
 //         --skip testes,tipos,lint,audit,varredura, --timeout <s> por comando (padrao 300),
 //         --jobs <n> etapas ao mesmo tempo (padrao 3), --no-cache (refaz o audit),
 //         --probe <compare.json> (quebra de contrato -> teto), --bench <bench.json> (notas medidas -> teto),
+//         --mutacao <mutacao.json> (placar < 50% no codigo alterado -> teto em correcao),
 //         --out <arquivo.json> (padrao out/check-backend.json)
 //
 // Saida: resumo no console + JSON. Falha automatica limita a nota do criterio (6, ou a nota medida do bench).
@@ -209,7 +210,15 @@ const SUSPEITAS = [
   ['cors-aberto', /Access-Control-Allow-Origin['"]?\s*[,:]\s*['"]\*['"]|cors\(\s*\)|origins?\s*[:=]\s*\[?\s*['"]\*['"]/i],
   ['verificacao-tls-desligada', /verify\s*=\s*False|rejectUnauthorized\s*:\s*false|InsecureSkipVerify\s*:\s*true|NODE_TLS_REJECT_UNAUTHORIZED/],
   ['eval/exec', /(?<![\w.])(eval|exec)\(|new Function\(|child_process.*exec\(|shell\s*=\s*True/],
+  // "sempre investigar" (Sentry security-review / OWASP): desserializacao insegura, XSS e comando
+  ['desserializacao-insegura', /\bpickle\.loads?\(|\byaml\.load\((?![^)]*SafeLoader)|\bunserialize\(|\bObjectInputStream\b|\bmarshal\.loads\(/],
+  ['xss-html-cru', /\.innerHTML\s*=(?!\s*["'`][^"'`$]*["'`]\s*;?\s*$)|dangerouslySetInnerHTML|\bv-html=|\|\s*safe\b|\bmark_safe\(|autoescape\s+off/],
+  ['comando-montado', /\bos\.system\(|\bos\.popen\(|\bRuntime\.getRuntime\(\)\.exec\(|\bexec\.Command\("(sh|bash|cmd)"/],
+  ['caminho-de-arquivo-do-usuario', /\b(open|readFile|readFileSync|createReadStream|send_file|sendFile)\([^)]*\b(req|request)\.(query|params|body|args|GET|POST|files)/],
 ];
+// Entrada controlada pelo atacante na mesma linha: a suspeita sobe de prioridade (o avaliador
+// rastreia o fluxo; config, env e constantes NAO sao entrada do atacante).
+const ENTRADA = /\b(req|request)\.(query|params|body|args|form|json|GET|POST|headers|cookies|files|data)\b|\binput\(|\bsys\.argv\b|\bprocess\.argv\b|\bctx\.(query|params|request)\b|\bc\.(Query|Param|PostForm)\(/;
 
 let modo, arquivos, linhas = new Map(), novos = new Set(), gitOk = false;
 const info = o.full ? null : gitInfo(base);
@@ -223,6 +232,7 @@ if (info) {
 const varrer = arquivos.filter((f) => (CODE.test(f) || CRED_FILE.test(f)) && !/(^|[\\/])(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|Cargo\.lock|go\.sum)$/.test(f));
 
 const segredos = [], debug = [], conflitos = [], suspeitas = [];
+let adicionadas = 0;
 if (!skip.has('varredura')) {
   // .env e arquivos de credencial: problema e estar fora do .gitignore (o conteudo nao e lido)
   const sens = varrer.filter((f) => (/(^|[\\/])\.env/i.test(f) && !ENV_OK.test(f)) || CRED_FILE.test(f));
@@ -253,13 +263,21 @@ if (!skip.has('varredura')) {
         const m = l.match(re);
         if (m && !PLACEHOLDER.test(m[0]) && !/process\.env|os\.environ|getenv|env\(/.test(l)) { segredos.push({ at, regra }); break; }
       }
-      const ok = /contrato:ok/.test(l);
+      const ok = /banca:ok|contrato:ok/.test(l); // contrato:ok = marcador do nome antigo, ainda aceito
       if (!ehTeste && !ok && !/\b(noqa|eslint-disable|nolint)\b/.test(l)) for (const [regra, re, ext] of DEBUG) if (ext.test(f) && re.test(l)) {
         (ehCli ? suspeitas : debug).push({ at, regra: ehCli ? `saida-no-console (${regra}, arquivo de CLI)` : regra, linha: limpa(l) }); break;
       }
-      if (!ok) for (const [regra, re] of SUSPEITAS) if (re.test(l) && !(regra === 'eval/exec' && /\.(ya?ml|toml|ini|cfg)$/i.test(f)) && !(ehTeste && /sleep|conexao/.test(regra))) suspeitas.push({ at, regra, linha: limpa(l) });
+      if (!ok) for (const [regra, re] of SUSPEITAS) if (re.test(l) && !(regra === 'eval/exec' && /\.(ya?ml|toml|ini|cfg)$/i.test(f)) && !(ehTeste && /sleep|conexao/.test(regra))) {
+        suspeitas.push({ at, regra, linha: limpa(l), ...(ENTRADA.test(l) ? { entradaDoUsuario: true } : {}) });
+      }
     }
+    adicionadas += idx.length;
+    // arquivo enorme recebendo mais codigo: cada mudanca fica mais cara de revisar (Addy Osmani: ~1000 linhas)
+    if (ls.length > 1000 && !ehTeste) suspeitas.push({ at: f, regra: 'arquivo-grande', linha: `${ls.length} linhas; o diff acrescentou ${idx.length}` });
   }
+  if (adicionadas > 500) suspeitas.push({ at: '(diff)', regra: 'mudanca-grande', linha: `${adicionadas} linhas adicionadas: dividir em mudancas menores facilita revisar (refatoracao separada de funcionalidade)` });
+  // entrada do usuario primeiro: e o que o avaliador precisa rastrear antes
+  suspeitas.sort((a, b) => (b.entradaDoUsuario ? 1 : 0) - (a.entradaDoUsuario ? 1 : 0));
 }
 
 // ---------- tetos de nota ----------
@@ -290,7 +308,21 @@ let probe = null;
 if (o.probe && o.probe !== true) {
   probe = readJson(String(o.probe));
   if (!probe) console.error(`--probe: nao consegui ler ${o.probe}`);
-  else if (probe.quebras) cap('contrato', `${probe.quebras} quebra(s) no probe --compare (confirme se foram pedidas)`);
+  else {
+    if (probe.quebras) cap('contrato', `${probe.quebras} quebra(s) no probe --compare (confirme se foram pedidas)`);
+    for (const d of probe.defeitos || []) {
+      if (d.tipo === 'erro-com-status-200') cap('contrato', `${d.rota}: status 200 com "error" no corpo (cliente acha que deu certo)`);
+      else suspeitas.push({ at: d.rota || '(api)', regra: `contrato: ${d.tipo}`, linha: d.detalhe });
+    }
+  }
+}
+// mutate.mjs: os testes pegam uma regressao no codigo alterado?
+let mutacao = null;
+if (o.mutacao && o.mutacao !== true) {
+  mutacao = readJson(String(o.mutacao));
+  if (!mutacao) console.error(`--mutacao: nao consegui ler ${o.mutacao}`);
+  else if (mutacao.placar != null && mutacao.total >= 3 && mutacao.placar < 50) cap('correcao', `mutacao: so ${mutacao.placar}% das mudancas no codigo alterado sao pegas pelos testes (${mutacao.vivos.length} vivo(s): ${mutacao.vivos.slice(0, 3).map((v) => `${v.arquivo}:${v.linha} ${v.de}->${v.para}`).join(', ')})`);
+  else if (mutacao.placar != null && mutacao.placar < 80) suspeitas.push({ at: '(mutacao)', regra: 'mutantes-vivos', linha: `${mutacao.placar}% pegos; vivos: ${mutacao.vivos.map((v) => `${v.arquivo}:${v.linha}`).join(', ')}` });
 }
 // bench: notas medidas viram teto direto (desempenho e conectividade-recursos)
 let bench = null;
@@ -310,7 +342,8 @@ const report = {
   data: new Date().toISOString(), duracaoMs: Date.now() - t0, stacks, modo, arquivosVarridos: varrer.length,
   tetos, motivos: Object.fromEntries(Object.entries(caps).map(([k, v]) => [k, v.motivos])),
   etapas, segredos, debug, conflitos, suspeitas, naoVerificado,
-  probe: probe ? { arquivo: o.probe, quebras: probe.quebras } : undefined,
+  probe: probe ? { arquivo: o.probe, quebras: probe.quebras, defeitos: probe.defeitos } : undefined,
+  mutacao: mutacao ? { arquivo: o.mutacao, placar: mutacao.placar, total: mutacao.total, vivos: mutacao.vivos } : undefined,
   bench: bench && bench.notas ? { arquivo: o.bench, notas: Object.fromEntries(Object.entries(bench.notas).map(([k, v]) => [k, v.nota])) } : undefined,
 };
 mkdir(path.dirname(outFile));
@@ -331,10 +364,11 @@ L('');
 show('segredos', segredos, (x) => `${x.at}  ${x.regra}  (valor omitido)`);
 show('sobras de debug', debug, (x) => `${x.at}  ${x.regra}`);
 show('conflito de merge', conflitos, (x) => x.at);
-show('suspeitas', suspeitas, (x) => `${x.at}  ${x.regra}`);
-if (suspeitas.length) L('  (suspeitas nao limitam nota: o avaliador decide se procedem; falso positivo: comentario "contrato:ok" na linha)');
+show('suspeitas', suspeitas, (x) => `${x.at}  ${x.regra}${x.entradaDoUsuario ? '  [entrada do usuario na linha]' : ''}`);
+if (suspeitas.length) L('  (suspeitas nao limitam nota: o avaliador decide se procedem; falso positivo: comentario "banca:ok" na linha)');
 if (bench && bench.notas) L(`\nbench ............ ${Object.entries(bench.notas).map(([k, v]) => `${k} ${v.nota ?? 'nao medido'}`).join(', ')}`);
-if (probe) L(`probe ............ ${probe.quebras} quebra(s) de contrato`);
+if (probe) L(`probe ............ ${probe.quebras} quebra(s) de contrato${(probe.defeitos || []).length ? `, ${probe.defeitos.length} defeito(s) de contrato` : ""}`);
+if (mutacao) L(`mutacao .......... ${mutacao.placar == null ? "nada para mutar" : `${mutacao.placar}% (${mutacao.mortos} de ${mutacao.total} pegos pelos testes)`}`);
 if (naoVerificado.length) L(`\nnao verificado ...\n${naoVerificado.map((x) => '  ' + x).join('\n')}`);
 L('\nTETOS DE NOTA');
 if (!Object.keys(caps).length) L('  nenhum — todas as checagens passaram');

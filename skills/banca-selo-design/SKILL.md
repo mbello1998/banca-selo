@@ -56,7 +56,7 @@ Pare antes da 4ª também se duas rodadas seguidas não subirem nenhuma nota: o 
 
 ## 2. Ferramentas (sites e apps web)
 
-Scripts em `${CLAUDE_SKILL_DIR}/scripts/` (`${CLAUDE_SKILL_DIR}` = a pasta deste `SKILL.md`; se a variável não expandir, use o caminho real da pasta, ex.: `~/.claude/skills/banca-selo-design`). Só precisam de Node 18+; não tem passo de instalação:
+Scripts em `${CLAUDE_SKILL_DIR}/scripts/` (`${CLAUDE_SKILL_DIR}` = a pasta deste `SKILL.md`; se a variável não expandir, use o caminho real da pasta — no Claude Code `~/.claude/skills/banca-selo-design`, no Antigravity `~/.gemini/config/plugins/claude-skills/skills/banca-selo-design`). Só precisam de Node 18+; não tem passo de instalação:
 
 - `playwright-core` e `axe-core` vêm junto em `node_modules/` (13 MB).
 - Navegador: usa o Chromium do Playwright, se houver; senão o Chrome ou o Edge da máquina; sem nenhum, baixa o Chromium sozinho na primeira execução.
@@ -72,7 +72,12 @@ node "${CLAUDE_SKILL_DIR}/scripts/shoot.mjs" --compare out/before out/after
 ```
 
 - Saída: `out/<label>/<pagina>-<largura>.png` (página inteira) e `out/compare/` lado a lado, na mesma escala.
+- Também gera, sem pedir:
+  - `out/<label>/squint/`: a primeira dobra **borrada** na maior largura. É o teste dos 2 segundos: o ponto focal e a ação principal têm que aparecer sem ler texto.
+  - `<pagina>--escuro-<largura>.png`: modo escuro, só quando a página muda de cor com `prefers-color-scheme: dark` (ou com `--dark`).
+  - No `--compare`: `*.diff.png` (em vermelho o que mudou) e `diff.json` (% de pixels por tela). Tela que não era pra mudar e mudou é **mudança não pedida**.
 - `--widths 360,1440` no modo rápido. Padrão: `360,768,1440`.
+- Estados que exigem interação (erro, vazio, menu aberto): `--click "<seletor>" --estado <nome>` (gera `out/<label>/<pagina>--<estado>-<largura>.png`).
 
 Checar:
 
@@ -80,7 +85,12 @@ Checar:
 node "${CLAUDE_SKILL_DIR}/scripts/check.mjs" --url http://localhost:4321 --pages /,/contato --src src
 ```
 
-- No navegador, por página e largura: axe-core (WCAG 2.1 AA), alvos de toque < 44 px (larguras ≤ 480), rolagem horizontal, texto cortado sem reticências, foco visível navegando com Tab.
+- No navegador, por página e largura: axe-core (WCAG 2.2 AA), alvos de toque < 44 px (larguras ≤ 480), rolagem horizontal, texto cortado sem reticências, foco visível navegando com Tab.
+- Tipografia do texto corrido (parágrafos, listas, células com 40+ caracteres): corpo < 14 px no celular é teto; < 16 px, entrelinha < 1,3 e linha com mais de 90 caracteres no desktop viram suspeita.
+- Reflow (WCAG 1.4.10): a página em 320 px, que equivale a 1280 px com zoom de 400%, não pode rolar de lado.
+- Modo escuro: contraste de novo com `prefers-color-scheme: dark`, quando a página tem modo escuro.
+- Regras de boas práticas do axe (um `main`, um `h1`, ordem dos títulos, landmarks) não limitam nota: vão como **suspeitas** para o avaliador decidir.
+- O relatório lista o que **não foi coberto** (leitor de tela real, estados que exigem interação). Isso vai na entrega.
 - No código (`--src`): cor solta (`#hex`, `rgb()`, `hsl()`, `oklch()`) fora dos arquivos de token. Definições `--var: valor` e SVG inline são permitidas. `--tokens arq1,arq2` aponta os arquivos de token; padrão: nomes com `token`, `theme` ou `variables`.
 - Saída: resumo no console, `out/check.json` e código de saída 1 se algum critério ficou limitado.
 
@@ -130,8 +140,11 @@ Ordem padrão: A → B → C. Movimento por último.
    | Texto cortado | legibilidade-celular |
    | Foco invisível | acessibilidade, estados |
    | Cor solta fora dos tokens | consistência |
+   | Texto corrido < 14 px no celular | legibilidade-celular |
+   | Reflow falhou em 320 px (WCAG 1.4.10) | legibilidade-celular |
+   | Contraste no modo escuro | acessibilidade |
 
-2. Capturar o "depois" e gerar o `--compare`. OLHAR as imagens de `out/compare/`.
+2. Capturar o "depois" e gerar o `--compare`. OLHAR as imagens de `out/compare/`, a miniatura borrada (`out/after/squint/`) e o `diff.json`: tela com % alto que não estava no pedido é mudança não pedida, então desfaça ou pergunte.
 3. Dar nota de 1 a 10 usando as âncoras de `references/rubrica.md` (4, 6, 8, 10 por critério), respeitando os tetos do passo 1.
    - **Modo completo:** a nota vem de um avaliador separado que só vê as imagens, o `check.json` e a rubrica. Prompt e regras em `references/avaliador.md`. Nota final = menor valor entre avaliador e teto. Divergência de 2+ pontos: vale a do avaliador.
    - **Modo rápido:** você mesmo dá a nota, com a rubrica aberta.

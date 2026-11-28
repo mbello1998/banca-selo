@@ -5,14 +5,14 @@ Os tetos do `check.mjs` e do `probe.mjs --compare` vêm antes de tudo: critério
 
 ## Correção
 - **4** — Não faz o que foi pedido em pelo menos um caso comum, ou os testes falham.
-- **6** — Faz o caminho feliz, mas sem teste que prove, ou com caso de borda óbvio quebrado (lista vazia, valor nulo, limite).
-- **8** — Faz o pedido; testes cobrem o caminho feliz e os casos de borda principais; bug corrigido tem teste que falhava antes.
-- **10** — Os testes descrevem o comportamento como especificação: dá pra entender a regra de negócio só lendo os testes.
+- **6** — Faz o caminho feliz, mas sem teste que prove, ou com caso de borda óbvio quebrado (lista vazia, valor nulo, limite), ou menos de 50% dos mutantes do código alterado são pegos (`mutate.mjs`).
+- **8** — Faz o pedido; testes cobrem o caminho feliz e os casos de borda principais; bug corrigido tem teste que falhava antes; 50–79% dos mutantes pegos.
+- **10** — Os testes descrevem o comportamento como especificação (dá pra entender a regra de negócio só lendo os testes) e pegam 80%+ dos mutantes do código alterado.
 
 ## Contrato
-- **4** — Quebra quem já usa (campo removido, tipo mudou, rota renomeada) sem pedido, ou aceita entrada sem validar.
+- **4** — Quebra quem já usa (campo removido, tipo mudou, rota renomeada) sem pedido, ou aceita entrada sem validar, ou responde 200 com `error` no corpo.
 - **6** — Compatível, mas a validação é parcial ou os erros saem cada um num formato.
-- **8** — Compatível com o antes; entrada validada na borda com schema; erros num formato só, com status HTTP certo (400/401/403/404/409/422/5xx).
+- **8** — Compatível com o antes; entrada validada na borda com schema; erros num formato só, com status HTTP certo (400/401/403/404/409/422/5xx); um casing só nos campos (`created_at` e `createdAt` na mesma API é defeito).
 - **10** — Contrato documentado (OpenAPI, tipos exportados ou exemplos) e testado; mudança futura incompatível seria pega por teste.
 
 ## Tratamento de erros
@@ -24,7 +24,7 @@ Os tetos do `check.mjs` e do `probe.mjs --compare` vêm antes de tudo: critério
 ## Segurança
 - **4** — Segredo no código, SQL/comando montado com entrada do usuário, ou rota sensível sem checagem de permissão.
 - **6** — Sem falha óbvia, mas com algo aberto demais: CORS `*`, mensagem de erro detalhada, dependência vulnerável média.
-- **8** — Segredos só por ambiente; tudo parametrizado; autorização checada no servidor em cada rota que precisa; audit limpo.
+- **8** — Segredos só por ambiente; tudo parametrizado; autorização checada no servidor em cada rota que precisa; audit limpo; nenhuma suspeita de segurança com entrada do usuário confirmada (`references/seguranca.md`).
 - **10** — Também limita abuso (rate limit, tamanho máximo de corpo) e registra tentativas negadas sem logar dado sensível.
 
 ## Dados (pular se a tarefa não mexeu em dados)

@@ -82,7 +82,23 @@ if (o.compare) {
   }
   const out = path.join(path.dirname(path.resolve(fb)), 'compare.json');
   const quebras = res.reduce((n, r) => n + r.quebra.length, 0);
-  fs.writeFileSync(out, JSON.stringify({ antes: fa, depois: fb, quebras, rotas: res }, null, 2));
+  // defeitos de contrato no "depois", mesmo sem mudanca (revisao de API publica: consistencia
+  // vale mais que o estilo escolhido; 200 com erro no corpo engana o cliente)
+  const defeitos = [];
+  const camel = new Map(), snake = new Map();
+  for (const [rota, b] of Object.entries(B.rotas)) {
+    if (!b.formato || typeof b.formato !== 'object' || Array.isArray(b.formato)) { if (!b.formato) continue; }
+    const chaves = Object.keys(flat(b.formato)).map((k) => k.split('.').pop().replace('[]', '')).filter((k) => k && k !== '$');
+    for (const k of chaves) { if (/^[a-z]+[A-Z]/.test(k)) camel.set(k, rota); else if (/^[a-z]+_[a-z]/.test(k)) snake.set(k, rota); }
+    if (b.status >= 200 && b.status < 300 && b.formato && !Array.isArray(b.formato) && typeof b.formato === 'object' && ('error' in b.formato || 'erro' in b.formato)) {
+      defeitos.push({ rota, tipo: 'erro-com-status-200', detalhe: `status ${b.status} com chave "${'error' in b.formato ? 'error' : 'erro'}" no corpo` });
+    }
+  }
+  if (camel.size && snake.size) {
+    const ex = (m) => [...m].slice(0, 2).map(([k, r]) => `${k} (${r})`).join(', ');
+    defeitos.push({ rota: '(api)', tipo: 'casing-misto', detalhe: `camelCase ${ex(camel)} e snake_case ${ex(snake)}: escolha um e use em toda a API` });
+  }
+  fs.writeFileSync(out, JSON.stringify({ antes: fa, depois: fb, quebras, defeitos, rotas: res }, null, 2));
   L('\nBANCA-SELO BACKEND — antes x depois\n');
   for (const r of res) {
     L(r.rota);
@@ -91,6 +107,7 @@ if (o.compare) {
     r.info.forEach((x) => L(`  info    ${x}`));
     if (!r.quebra.length && !r.aviso.length && !r.info.length) L('  igual');
   }
+  if (defeitos.length) { L('\ndefeitos de contrato (no depois):'); defeitos.forEach((d) => L(`  ${d.tipo}  ${d.rota}  ${d.detalhe}`)); }
   L(`\n${quebras} quebra(s) de contrato (latencia: use bench.mjs --compare)`);
   L(`relatorio: ${path.relative(process.cwd(), out)}\n`);
   process.exit(quebras ? 1 : 0);
