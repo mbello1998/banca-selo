@@ -5,7 +5,7 @@
   "description": "Scripts de captura e checagem da banca-selo design. node_modules vai versionado (enxuto, travado pelo package-lock.json) para rodar sem npm install. Node 20+ (exigencia do playwright-core).",
   "dependencies": {
     "axe-core": "4.14.1",
-    "playwright-core": "1.65.1"
+    "playwright-core": "1.65.2"
   },
   "engines": {
     "node": ">=20"
